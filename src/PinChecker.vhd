@@ -1,7 +1,7 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
-entity pinChecker is
+entity PinChecker is
     generic (
         N_DIGITS   : positive := 2;
         STORED_PIN : std_logic_vector := "01000111"
@@ -12,9 +12,9 @@ entity pinChecker is
         pinAccepted : out std_logic;
         pinRejected : out std_logic
     );
-end entity pinChecker;
+end entity PinChecker;
 
-architecture dataflow of pinChecker is
+architecture Dataflow of PinChecker is
     constant PIN : std_logic_vector(4*N_DIGITS-1 downto 0) := STORED_PIN;
     signal mismatch : std_logic;
     signal allEqual : std_logic;
@@ -37,4 +37,4 @@ begin
     pinAccepted <= keyEnter and allEqual and (not mismatch);
     pinRejected <= keyEnter and not (allEqual and (not mismatch));
 
-end architecture dataflow;
+end architecture Dataflow;

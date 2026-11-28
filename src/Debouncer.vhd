@@ -1,7 +1,7 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
-entity debouncer is
+entity Debouncer is
     generic (
         DB : positive := 1_000_000
     );
@@ -11,9 +11,9 @@ entity debouncer is
         noisy   :   in std_logic;
         clean   :   out std_logic
     );
-end entity debouncer;
+end entity Debouncer;
 
-architecture RTL of debouncer is
+architecture RTL of Debouncer is
     signal stableLevel  :   std_logic := '0';
     signal stableCount  :   integer range 0 to (DB - 1) := 0;
 begin
