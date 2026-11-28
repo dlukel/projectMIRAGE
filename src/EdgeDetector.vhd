@@ -1,15 +1,15 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
-entity edgeDetector is 
+entity EdgeDetector is 
     port(
         clk         :   in std_logic;
         cleaned     :   in std_logic;
         edgeCleaned :   out std_logic
     );
-end entity edgeDetector;
+end entity EdgeDetector;
 
-architecture RTL of edgeDetector is 
+architecture RTL of EdgeDetector is 
     signal cleanDelayed: std_logic := '0';
 begin
     edgeDetect : process (clk)

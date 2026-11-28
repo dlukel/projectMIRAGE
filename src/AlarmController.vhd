@@ -1,7 +1,7 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
-entity alarmController is
+entity AlarmController is
     port (
         clk            :   in  std_logic;
         rst            :   in  std_logic;
@@ -17,9 +17,9 @@ entity alarmController is
         acceptTone     :   out std_logic;
         lockoutLamp    :   out std_logic
     );
-end entity alarmController;
+end entity AlarmController;
 
-architecture RTL of alarmController is
+architecture RTL of AlarmController is
     subtype stateCode is std_logic_vector(6 downto 0);
     constant IDLE      : stateCode := "0000000";
     constant ISARMED   : stateCode := "0001111";

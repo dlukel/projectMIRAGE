@@ -1,16 +1,16 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
-entity lfsr16 is 
+entity LFSR16 is 
     port (
         clk      :   in std_logic;
         rst      :   in std_logic;
         entropyIn   :   in std_logic;
         randomWord  :   out std_logic_vector(15 downto 0)
     );
-end entity lfsr16;
+end entity LFSR16;
 
-architecture RTL of lfsr16 is
+architecture RTL of LFSR16 is
     signal shiftReg     :   std_logic_vector(15 downto 0);
     signal feedback     :   std_logic;
 

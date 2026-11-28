@@ -1,7 +1,7 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
-entity alarmSystem is
+entity AlarmSystem is
     port (
         clk            : in  std_logic;
         rst            : in  std_logic;
@@ -18,9 +18,9 @@ entity alarmSystem is
         acceptTone     : out std_logic;
         lockoutLamp    : out std_logic
     );
-end entity alarmSystem;
+end entity AlarmSystem;
 
-architecture structural of alarmSystem is
+architecture Structural of AlarmSystem is
     signal typedPin : std_logic_vector(7 downto 0);
     signal pinOk    : std_logic;
     signal pinBad   : std_logic;
@@ -36,7 +36,7 @@ begin
             pinRejected => pinBad
         );
 
-    controller : entity work.alarmController
+    controller : entity work.AlarmController
         port map (
             clk            => clk,
             rst            => rst,
@@ -52,4 +52,4 @@ begin
             acceptTone     => acceptTone,
             lockoutLamp    => lockoutLamp
         );
-end architecture structural;
+end architecture Structural;
