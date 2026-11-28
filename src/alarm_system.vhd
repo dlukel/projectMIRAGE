@@ -3,8 +3,8 @@ use ieee.std_logic_1164.all;
 
 entity alarmSystem is
     port (
-        sysClk         : in  std_logic;
-        sysRst         : in  std_logic;
+        clk            : in  std_logic;
+        rst            : in  std_logic;
         armRequest     : in  std_logic;
         pirMotion      : in  std_logic;
         entryDelayDone : in  std_logic;
@@ -38,8 +38,8 @@ begin
 
     controller : entity work.alarmController
         port map (
-            sysClk         => sysClk,
-            sysRst         => sysRst,
+            clk            => clk,
+            rst            => rst,
             armRequest     => armRequest,
             pirMotion      => pirMotion,
             entryDelayDone => entryDelayDone,
