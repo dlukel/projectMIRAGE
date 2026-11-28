@@ -3,8 +3,8 @@ use ieee.std_logic_1164.all;
 
 entity alarmController is
     port (
-        sysClk         :   in  std_logic;
-        sysRst         :   in  std_logic;
+        clk            :   in  std_logic;
+        rst            :   in  std_logic;
         armRequest     :   in  std_logic;
         pirMotion      :   in  std_logic;
         entryDelayDone :   in  std_logic;
@@ -32,10 +32,10 @@ architecture RTL of alarmController is
     signal strikeCount  :   integer range 0 to 2;
 
     begin
-        stateRegister : process (sysClk)
+        stateRegister : process (clk)
         begin
-            if rising_edge(sysClk) then
-                if sysRst = '1' then
+            if rising_edge(clk) then
+                if rst = '1' then
                     currentState <= IDLE;
                 else
                     currentState <= nextState;
@@ -43,10 +43,10 @@ architecture RTL of alarmController is
             end if;
         end process stateRegister;
 
-        strikeCounter : process (sysClk)
+        strikeCounter : process (clk)
         begin
-            if rising_edge(sysClk) then
-                if sysRst = '1' then
+            if rising_edge(clk) then
+                if rst = '1' then
                     strikeCount <= 0;
                 elsif currentState /= ALARM then
                     strikeCount <= 0;
