@@ -1,0 +1,124 @@
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity alarmController is
+    port (
+        sysClk         :   in  std_logic;
+        sysRst         :   in  std_logic;
+        armRequest     :   in  std_logic;
+        pirMotion      :   in  std_logic;
+        entryDelayDone :   in  std_logic;
+        pinAccepted    :   in  std_logic;
+        pinRejected    :   in  std_logic;
+        masterReset    :   in  std_logic;
+        armedLamp      :   out std_logic;
+        entryChime     :   out std_logic;
+        sirenDrive     :   out std_logic;
+        acceptTone     :   out std_logic;
+        lockoutLamp    :   out std_logic
+    );
+end entity alarmController;
+
+architecture RTL of alarmController is
+    subtype stateCode is std_logic_vector(6 downto 0);
+    constant IDLE      : stateCode := "0000000";
+    constant ISARMED   : stateCode := "0001111";
+    constant TRIGGERED : stateCode := "0110011";
+    constant ALARM     : stateCode := "0111100";
+    constant DISARMED  : stateCode := "1010101";
+    constant LOCKOUT   : stateCode := "1011010";
+    signal currentState : stateCode;
+    signal nextState    : stateCode;
+    signal strikeCount  :   integer range 0 to 2;
+
+    begin
+        stateRegister : process (sysClk)
+        begin
+            if rising_edge(sysClk) then
+                if sysRst = '1' then
+                    currentState <= IDLE;
+                else
+                    currentState <= nextState;
+                end if;
+            end if;
+        end process stateRegister;
+
+        strikeCounter : process (sysClk)
+        begin
+            if rising_edge(sysClk) then
+                if sysRst = '1' then
+                    strikeCount <= 0;
+                elsif currentState /= ALARM then
+                    strikeCount <= 0;
+                elsif pinRejected = '1' and strikeCount < 2 then
+                    strikeCount <= strikeCount + 1;
+                end if;
+            end if;
+        end process strikeCounter;
+
+        nextStateLogic : process (currentState, armRequest, pirMotion, entryDelayDone, pinAccepted, pinRejected, masterReset, strikeCount)
+        begin
+            nextState <= currentState;
+            case currentState is
+                when IDLE =>
+                    if armRequest = '1' then
+                        nextState <= ISARMED;
+                    end if;
+                when ISARMED =>
+                    if pirMotion = '1' then
+                        nextState <= TRIGGERED;
+                    end if;
+                when TRIGGERED =>
+                    if pinAccepted = '1' then 
+                        nextState <= DISARMED;
+                    elsif entryDelayDone = '1' then
+                        nextState <= ALARM;
+                    end if;
+                when ALARM =>
+                    if pinAccepted = '1' then
+                        nextState <= DISARMED;
+                    elsif pinRejected = '1' and strikeCount = 2 then
+                        nextState <= LOCKOUT;
+                    end if;
+                when LOCKOUT =>
+                    if masterReset = '1' then
+                        nextState <= IDLE;
+                    end if;
+                when DISARMED =>
+                    nextState <= IDLE;
+                when others =>
+                    nextState <= ALARM;
+            end case;
+        end process nextStateLogic;
+
+        outputLogic : process (currentState)
+        begin
+            armedLamp   <= '0';
+            entryChime  <= '0';
+            sirenDrive  <= '0';
+            acceptTone  <= '0';
+            lockoutLamp <= '0';
+
+            case currentState is
+                when IDLE =>
+                    null;
+                when ISARMED =>
+                    armedLamp <= '1';
+                when TRIGGERED =>
+                    armedLamp <= '1';
+                    entryChime <= '1';
+                when DISARMED =>
+                    acceptTone <= '1';
+                when ALARM =>
+                    armedLamp <= '1';
+                    sirenDrive <= '1';
+                when LOCKOUT =>
+                    armedLamp <= '1';
+                    sirenDrive <= '1';
+                    lockoutLamp <= '1';
+                when others =>
+                    armedLamp <= '1';
+                    sirenDrive <= '1';
+            end case;
+        end process outputLogic;
+end architecture RTL;
