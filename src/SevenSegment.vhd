@@ -3,12 +3,15 @@ use ieee.std_logic_1164.all;
 
 entity SevenSegment is
     generic (
-        REFRESH_COUNT   :   positive := 25_000
+        REFRESH_COUNT   :   positive := 12_500
     );
     port (
         clk         :   in std_logic;
         rst         :   in std_logic;
         stateCode   :   in std_logic_vector(6 downto 0);
+        homeMode    :   in std_logic;
+        digitCount  :   in integer range 0 to 4;
+        lockout     :   in std_logic;
         segments    :   out std_logic_vector(6 downto 0);
         anodes      :   out std_logic_vector(7 downto 0)
     );
@@ -16,9 +19,11 @@ end entity SevenSegment;
 
 architecture RTL of SevenSegment is 
     signal refreshCount : integer range 0 to REFRESH_COUNT := 0;
-    signal digitSelect  : integer range 0 to 3 := 0;
-    signal word : string(1 to 4);
-    signal letter : character := ' ';
+    signal digitSelect  : integer range 0 to 7 := 0;
+    signal word     : string(1 to 4) := "    ";
+    signal letter   : character := ' ';
+    signal prompt   : string(1 to 4) := "    ";
+    signal fullWord : string(1 to 8) := "        ";
 begin 
     scanner : process (clk)
     begin
@@ -28,7 +33,7 @@ begin
                 digitSelect <= 0;
             elsif refreshCount = REFRESH_COUNT - 1 then
                 refreshCount <= 0;
-                if digitSelect = 3 then
+                if digitSelect = 7 then
                     digitSelect <= 0;
                 else
                     digitSelect <= digitSelect + 1;
@@ -47,12 +52,12 @@ begin
             when "0110011" => word <= "trIG";
             when "0111100" => word <= "ALAr";
             when "1010101" => word <= "OPEn";
-            when "1011010" => word <= "LOC ";
+            when "1011010" => word <= " LOC";
             when others    => word <= "----";
         end case;
     end process wordPicker;
 
-    letter <= word(4 - digitSelect);
+    letter <= fullWord(8 - digitSelect);
 
     letterDecoder : process (letter)
     begin
@@ -64,6 +69,7 @@ begin
             when 'A'    => segments <= "0001000";
             when 'r'    => segments <= "0101111";
             when 'n'    => segments <= "0101011";
+            when 'u'    => segments <= "1100011";
             when 't'    => segments <= "0000111";
             when 'G'    => segments <= "1000010";
             when 'O'    => segments <= "1000000";
@@ -74,11 +80,34 @@ begin
         end case;
     end process letterDecoder;
 
+    promptPicker : process (lockout, digitCount, homeMode)
+    begin
+        if lockout = '1' then
+            prompt <= "CALL";
+        elsif digitCount = 1 then
+            prompt <= "P-  ";
+        elsif digitCount = 2 then
+            prompt <= "P-- ";
+        elsif digitCount = 3 then
+            prompt <= "P---";
+        elsif homeMode = '1' then
+            prompt <= "In  ";
+        else
+            prompt <= "Out ";
+        end if;
+    end process promptPicker;
+
+    fullWord <= prompt & word;
+
     with digitSelect select
     anodes <= "11111110" when 0,
               "11111101" when 1,
               "11111011" when 2,
               "11110111" when 3,
+              "11101111" when 4,
+              "11011111" when 5,
+              "10111111" when 6,
+              "01111111" when 7,
               "11111111" when others;
 
 end architecture RTL;
