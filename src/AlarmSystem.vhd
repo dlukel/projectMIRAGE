@@ -60,4 +60,5 @@ begin
             acceptTone     => acceptTone,
             lockoutLamp    => lockoutLamp
         );
+
 end architecture Structural;

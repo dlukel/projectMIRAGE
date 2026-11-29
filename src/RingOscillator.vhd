@@ -12,7 +12,7 @@ entity RingOscillator is
 end entity RingOscillator;
 
 architecture RTL of RingOscillator is
-    signal chain : std_logic_vector(STAGES - 1 downto 0);
+    signal chain : std_logic_vector(STAGES - 1 downto 0) := (others => '0');
     attribute ALLOW_COMBINATORIAL_LOOPS : string;
     attribute ALLOW_COMBINATORIAL_LOOPS of chain : signal is "TRUE";
     attribute DONT_TOUCH : string;
