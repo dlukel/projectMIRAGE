@@ -14,6 +14,7 @@ entity AlarmController is
         pinAccepted    :   in  std_logic;
         pinRejected    :   in  std_logic;
         masterReset    :   in  std_logic;
+        faultMask      :   in  std_logic_vector(6 downto 0);
         armedLamp      :   out std_logic;
         entryChime     :   out std_logic;
         sirenDrive     :   out std_logic;
@@ -41,7 +42,7 @@ architecture RTL of AlarmController is
                 if rst = '1' then
                     currentState <= IDLE;
                 else
-                    currentState <= nextState;
+                    currentState <= nextState xor faultMask;
                 end if;
             end if;
         end process stateRegister;

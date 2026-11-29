@@ -13,6 +13,7 @@ entity AlarmSystem is
         entryDelayDone : in  std_logic;
         keyEnter       : in  std_logic;
         masterReset    : in  std_logic;
+        faultMask      : in  std_logic_vector(6 downto 0);
         pinDigit3      : in  std_logic_vector(3 downto 0);
         pinDigit2      : in  std_logic_vector(3 downto 0);
         pinDigit1      : in  std_logic_vector(3 downto 0);
@@ -54,6 +55,7 @@ begin
             pinAccepted    => pinOk,
             pinRejected    => pinBad,
             masterReset    => masterReset,
+            faultMask      => faultMask,
             armedLamp      => armedLamp,
             entryChime     => entryChime,
             sirenDrive     => sirenDrive,
