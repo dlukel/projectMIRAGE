@@ -7,6 +7,9 @@ entity AlarmController is
         rst            :   in  std_logic;
         armRequest     :   in  std_logic;
         pirMotion      :   in  std_logic;
+        doorContact    :   in std_logic;
+        windowContact  :   in std_logic;
+        homeMode       :   in std_logic;
         entryDelayDone :   in  std_logic;
         pinAccepted    :   in  std_logic;
         pinRejected    :   in  std_logic;
@@ -56,7 +59,9 @@ architecture RTL of AlarmController is
             end if;
         end process strikeCounter;
 
-        nextStateLogic : process (currentState, armRequest, pirMotion, entryDelayDone, pinAccepted, pinRejected, masterReset, strikeCount)
+        nextStateLogic : process (currentState, armRequest, entryDelayDone, 
+                                  pinAccepted, pinRejected, masterReset, strikeCount, 
+                                  pirMotion, doorContact, windowContact, homeMode)
         begin
             nextState <= currentState;
             case currentState is
@@ -65,7 +70,8 @@ architecture RTL of AlarmController is
                         nextState <= ISARMED;
                     end if;
                 when ISARMED =>
-                    if pirMotion = '1' then
+                    if doorContact = '1' or windowContact = '1' or 
+                        (pirMotion = '1' and homeMode = '0') then
                         nextState <= TRIGGERED;
                     end if;
                 when TRIGGERED =>
