@@ -20,10 +20,10 @@ end entity SevenSegment;
 architecture RTL of SevenSegment is 
     signal refreshCount : integer range 0 to REFRESH_COUNT := 0;
     signal digitSelect  : integer range 0 to 7 := 0;
-    signal word     : string(1 to 4) := "    ";
-    signal letter   : character := ' ';
-    signal prompt   : string(1 to 4) := "    ";
-    signal fullWord : string(1 to 8) := "        ";
+    signal word         : string(1 to 4) := "    ";
+    signal letter       : character := ' ';
+    signal prompt       : string(1 to 4) := "    ";
+    signal fullWord     : string(1 to 8) := "        ";
 begin 
     scanner : process (clk)
     begin

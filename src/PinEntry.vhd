@@ -7,6 +7,7 @@ entity PinEntry is
         rst        : in  std_logic;
         digitIn    : in  std_logic_vector(3 downto 0);
         digitEnter : in  std_logic;
+        clearEntry : in  std_logic;
         typedPin   : out std_logic_vector(15 downto 0);
         keyEnter   : out std_logic;
         digitCount : out integer range 0 to 4
@@ -23,6 +24,9 @@ begin
         if rising_edge(clk) then
             if rst = '1' then
                 pinReg <= (others => '0');
+                countReg <= 0;
+                fireReg <= '0';
+            elsif clearEntry = '1' then
                 countReg <= 0;
                 fireReg <= '0';
             elsif digitEnter = '1' and countReg = 3 then 

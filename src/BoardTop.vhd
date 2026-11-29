@@ -62,6 +62,7 @@ architecture Structural of BoardTop is
     signal acceptTone     : std_logic;
     signal lockoutLamp    : std_logic;
     signal stateCode      : std_logic_vector(6 downto 0);
+    signal pinWindowShut  : std_logic;
 
 begin
     rst <= not cpuReset;
@@ -160,6 +161,7 @@ begin
             rst => rst,
             digitIn => sw(3 downto 0),
             digitEnter => enterPulse,
+            clearEntry => pinWindowShut,
             typedPin => typedPin,
             keyEnter => keyEnter,
             digitCount => digitCount
@@ -283,6 +285,8 @@ begin
             chimeOn => entryChime,
             audioOut => audPwm
         );
+
+    pinWindowShut <= not (entryChime or sirenDrive);
 
     audSd <= '1';
 

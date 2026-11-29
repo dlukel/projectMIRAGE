@@ -262,6 +262,17 @@ begin
             end if;
         end procedure expect;
     begin
+        -- Scenario 1: normal cycle, arm in AWAY, an intruder opens the door, the owner disarms in time
+        if SCENARIO = 0 or SCENARIO = 1 then
+            rst <= '1';  tick;  rst <= '0';                                -- clean start
+            expect(IDLE, "S1 reset");                                       -- system unarmed
+            apply(ARM);        expect(ISARMED,  "S1 arm in AWAY");          -- armed, monitoring sensors
+            apply(DOOR);       expect(TRIG,     "S1 door opens");           -- entry delay starts
+            apply(RIGHT_PIN);  expect(DISARMED, "S1 right PIN in time");    -- owner types 1967 before the delay ends
+            tick;              expect(IDLE,     "S1 back to IDLE");         -- DISARMED returns to IDLE by itself
+            report "SCENARIO 1 FINISHED!!!";
+        end if;
+
         if SCENARIO = 0 or SCENARIO = 2 then
             rst <= '1';  
             tick;  
