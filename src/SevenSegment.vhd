@@ -52,7 +52,7 @@ begin
             when "0110011" => word <= "trIG";
             when "0111100" => word <= "ALAr";
             when "1010101" => word <= "OPEn";
-            when "1011010" => word <= " LOC";
+            when "1011010" => word <= "LOC ";
             when others    => word <= "----";
         end case;
     end process wordPicker;
