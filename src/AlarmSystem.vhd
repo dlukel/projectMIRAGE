@@ -34,7 +34,7 @@ begin
     typedPin <= pinDigit3 & pinDigit2 & pinDigit1 & pinDigit0;
 
     checker : entity work.pinChecker
-        generic map (N_DIGITS => 4, STORED_PIN => B"0110_0111_0110_0111")
+        generic map (N_DIGITS => 4, STORED_PIN => B"0001_1001_0110_0111")
         port map (
             keyEnter    => keyEnter,
             typedPin    => typedPin,
