@@ -7,11 +7,16 @@ entity AlarmSystem is
         rst            : in  std_logic;
         armRequest     : in  std_logic;
         pirMotion      : in  std_logic;
+        doorContact    : in  std_logic;
+        windowContact  : in  std_logic;
+        homeMode       : in  std_logic;
         entryDelayDone : in  std_logic;
         keyEnter       : in  std_logic;
         masterReset    : in  std_logic;
-        pinDigitHi     : in  std_logic_vector(3 downto 0);
-        pinDigitLo     : in  std_logic_vector(3 downto 0);
+        pinDigit3      : in  std_logic_vector(3 downto 0);
+        pinDigit2      : in  std_logic_vector(3 downto 0);
+        pinDigit1      : in  std_logic_vector(3 downto 0);
+        pinDigit0      : in  std_logic_vector(3 downto 0);
         armedLamp      : out std_logic;
         entryChime     : out std_logic;
         sirenDrive     : out std_logic;
@@ -21,14 +26,14 @@ entity AlarmSystem is
 end entity AlarmSystem;
 
 architecture Structural of AlarmSystem is
-    signal typedPin : std_logic_vector(7 downto 0);
+    signal typedPin : std_logic_vector(15 downto 0);
     signal pinOk    : std_logic;
     signal pinBad   : std_logic;
 begin
-    typedPin <= pinDigitHi & pinDigitLo;
+    typedPin <= pinDigit3 & pinDigit2 & pinDigit1 & pinDigit0;
 
     checker : entity work.pinChecker
-        generic map (N_DIGITS => 2, STORED_PIN => "01000111")
+        generic map (N_DIGITS => 4, STORED_PIN => B"0110_0111_0110_0111")
         port map (
             keyEnter    => keyEnter,
             typedPin    => typedPin,
@@ -42,6 +47,9 @@ begin
             rst            => rst,
             armRequest     => armRequest,
             pirMotion      => pirMotion,
+            doorContact    => doorContact,
+            windowContact  => windowContact,
+            homeMode       => homeMode,
             entryDelayDone => entryDelayDone,
             pinAccepted    => pinOk,
             pinRejected    => pinBad,
