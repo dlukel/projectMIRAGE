@@ -35,6 +35,7 @@ architecture RTL of AlarmController is
     signal currentState : stateCode;
     signal nextState    : stateCode;
     signal strikeCount  :   integer range 0 to 2;
+    signal lockLatch    :   std_logic := '0';
 
     begin
         stateRegister : process (clk)
@@ -53,17 +54,30 @@ architecture RTL of AlarmController is
             if rising_edge(clk) then
                 if rst = '1' then
                     strikeCount <= 0;
-                elsif currentState /= ALARM then
+                elsif currentState = IDLE or currentState = DISARMED then
                     strikeCount <= 0;
-                elsif pinRejected = '1' and strikeCount < 2 then
+                elsif currentState = ALARM and pinRejected = '1' and strikeCount < 2 then
                     strikeCount <= strikeCount + 1;
                 end if;
             end if;
         end process strikeCounter;
 
+        lockMemory : process (clk)
+        begin
+            if rising_edge(clk) then
+                if rst = '1' then
+                    lockLatch <= '0';
+                elsif currentState = LOCKOUT and masterReset = '1' then
+                    lockLatch <= '0';
+                elsif currentState = LOCKOUT then
+                    lockLatch <= '1';
+                end if;
+            end if;
+        end process lockMemory;
+
         nextStateLogic : process (currentState, armRequest, entryDelayDone, 
                                   pinAccepted, pinRejected, masterReset, strikeCount, 
-                                  pirMotion, doorContact, windowContact, homeMode)
+                                  pirMotion, doorContact, windowContact, homeMode, lockLatch)
         begin
             nextState <= currentState;
             case currentState is
@@ -95,7 +109,11 @@ architecture RTL of AlarmController is
                 when DISARMED =>
                     nextState <= IDLE;
                 when others =>
-                    nextState <= ALARM;
+                    if lockLatch = '1' then
+                        nextState <= LOCKOUT;
+                    else
+                        nextState <= ALARM;
+                    end if;
             end case;
         end process nextStateLogic;
 
