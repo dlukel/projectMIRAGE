@@ -5,7 +5,8 @@ entity EntropySource is
     port (
         clk         :       in std_logic;
         enable      :       in std_logic;
-        entropyBit  :       out std_logic
+        tempBit     :       in std_logic;
+        entropyBit  :       out std_logic  
     );
 end entity EntropySource;
 
@@ -59,6 +60,6 @@ begin
             syncOut => sync7
         );
 
-    entropyBit <= sync3 xor sync5 xor sync7;
+    entropyBit <= sync3 xor sync5 xor sync7 xor tempBit;
     
 end architecture RTL;
