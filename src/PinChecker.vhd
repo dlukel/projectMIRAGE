@@ -18,6 +18,8 @@ architecture Dataflow of PinChecker is
     constant PIN : std_logic_vector(4*N_DIGITS-1 downto 0) := STORED_PIN;
     signal mismatch : std_logic;
     signal allEqual : std_logic;
+    attribute DONT_TOUCH : string;
+    attribute DONT_TOUCH of mismatch, allEqual : signal is "TRUE";
 begin
 
     compareBits : process (typedPin)
