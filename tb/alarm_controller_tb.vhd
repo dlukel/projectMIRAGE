@@ -1,11 +1,11 @@
--- Project MIRAGE: testbench for the alarm controller
--- M  Matrix: every state crossed with every input is written down as an expected next state
--- I  Injected faults: the state register can be hit with random bit flips (fault mask)
--- R  Runtime guards: illegal state codes are caught by when others and sent to ALARM
--- A  All-cell tour: scenario 3 walks every cell of the matrix in one optimal path
--- G  Guaranteed fail-secure: any 1 to 3 flipped state bits always end in ALARM
--- E  Encoded states: 7-bit simplex code, every pair of states is 4 bits apart
--- A mirage looks real but is not: an illegal state code is exactly that, and this design never trusts it
+-- Project MIRAGE
+-- M  matrix of every state and input
+-- I  injected faults
+-- R  runtime guards on illegal states
+-- A  all-cell tour (scenario 3)
+-- G  guaranteed fail-secure
+-- E  encoded states, 4 bits apart
+-- A mirage looks real but isn't. Neither is an illegal state code, and this design never trusts one.
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -50,120 +50,144 @@ architecture sim of alarm_controller_tb is
     type stateKind is (IDLE, ISARMED, TRIG, ALARM,
                        DISARMED, LOCK, ILLEGAL);
 
-    -- Scenario 3 data: one step of the tour is an input to apply and the state that must follow
     type tourStep is record
-        stimulus : inputKind;          -- which input is applied for one clock
-        expected : stateKind;          -- which state the outputs must show afterwards
+        stimulus : inputKind;
+        expected : stateKind;
     end record;
-
-    -- A list of steps of any length
     type tourArray is array (natural range <>) of tourStep;
 
-    -- The Chinese Postman tour of the 72-cell matrix: the shortest walk from IDLE back to IDLE
-    -- that crosses every state x input cell at least once (72 new cells plus 27 bridge steps = 99)
-    -- A reset-and-go BFS test of the same 72 cells would need 360 steps, so this is 3.6 times shorter
-    -- ALARM covers the hidden strike counts A0, A1, A2, which share the same outputs
-    constant POSTMAN_TOUR : tourArray := (
-        (ARM        , ISARMED ),  -- step  0: IDLE --arm--> ARMED, new cell IDLE x arm
-        (DOOR       , TRIG    ),  -- step  1: ARMED --door--> TRIG, new cell ARMED x door
-        (RIGHT_PIN  , DISARMED),  -- step  2: TRIG --rightPin--> DIS, new cell TRIG x rightPin
-        (MRESET     , IDLE    ),  -- step  3: DIS --mreset--> IDLE, new cell DIS x mreset
-        (ARM        , ISARMED ),  -- step  4: IDLE --arm--> ARMED, repeat IDLE x arm, a bridge to reach the next new cell
-        (DOOR       , TRIG    ),  -- step  5: ARMED --door--> TRIG, repeat ARMED x door, a bridge to reach the next new cell
-        (RIGHT_PIN  , DISARMED),  -- step  6: TRIG --rightPin--> DIS, repeat TRIG x rightPin, a bridge to reach the next new cell
-        (WRONG_PIN  , IDLE    ),  -- step  7: DIS --wrongPin--> IDLE, new cell DIS x wrongPin
-        (ARM        , ISARMED ),  -- step  8: IDLE --arm--> ARMED, repeat IDLE x arm, a bridge to reach the next new cell
-        (DOOR       , TRIG    ),  -- step  9: ARMED --door--> TRIG, repeat ARMED x door, a bridge to reach the next new cell
-        (RIGHT_PIN  , DISARMED),  -- step 10: TRIG --rightPin--> DIS, repeat TRIG x rightPin, a bridge to reach the next new cell
-        (RIGHT_PIN  , IDLE    ),  -- step 11: DIS --rightPin--> IDLE, new cell DIS x rightPin
-        (ARM        , ISARMED ),  -- step 12: IDLE --arm--> ARMED, repeat IDLE x arm, a bridge to reach the next new cell
-        (DOOR       , TRIG    ),  -- step 13: ARMED --door--> TRIG, repeat ARMED x door, a bridge to reach the next new cell
-        (RIGHT_PIN  , DISARMED),  -- step 14: TRIG --rightPin--> DIS, repeat TRIG x rightPin, a bridge to reach the next new cell
-        (DELAY      , IDLE    ),  -- step 15: DIS --delay--> IDLE, new cell DIS x delay
-        (ARM        , ISARMED ),  -- step 16: IDLE --arm--> ARMED, repeat IDLE x arm, a bridge to reach the next new cell
-        (DOOR       , TRIG    ),  -- step 17: ARMED --door--> TRIG, repeat ARMED x door, a bridge to reach the next new cell
-        (RIGHT_PIN  , DISARMED),  -- step 18: TRIG --rightPin--> DIS, repeat TRIG x rightPin, a bridge to reach the next new cell
-        (MOTION_HOME, IDLE    ),  -- step 19: DIS --motionHome--> IDLE, new cell DIS x motionHome
-        (ARM        , ISARMED ),  -- step 20: IDLE --arm--> ARMED, repeat IDLE x arm, a bridge to reach the next new cell
-        (DOOR       , TRIG    ),  -- step 21: ARMED --door--> TRIG, repeat ARMED x door, a bridge to reach the next new cell
-        (DELAY      , ALARM   ),  -- step 22: TRIG --delay--> A0, new cell TRIG x delay
-        (WRONG_PIN  , ALARM   ),  -- step 23: A0 --wrongPin--> A1, new cell A0 x wrongPin
-        (WRONG_PIN  , ALARM   ),  -- step 24: A1 --wrongPin--> A2, new cell A1 x wrongPin
-        (MRESET     , ALARM   ),  -- step 25: A2 --mreset--> A2, new cell A2 x mreset
-        (WRONG_PIN  , LOCK    ),  -- step 26: A2 --wrongPin--> LOCK, new cell A2 x wrongPin
-        (WRONG_PIN  , LOCK    ),  -- step 27: LOCK --wrongPin--> LOCK, new cell LOCK x wrongPin
-        (RIGHT_PIN  , LOCK    ),  -- step 28: LOCK --rightPin--> LOCK, new cell LOCK x rightPin
-        (DELAY      , LOCK    ),  -- step 29: LOCK --delay--> LOCK, new cell LOCK x delay
-        (MOTION_HOME, LOCK    ),  -- step 30: LOCK --motionHome--> LOCK, new cell LOCK x motionHome
-        (MOTION_AWAY, LOCK    ),  -- step 31: LOCK --motionAway--> LOCK, new cell LOCK x motionAway
-        (WINDOW     , LOCK    ),  -- step 32: LOCK --window--> LOCK, new cell LOCK x window
-        (DOOR       , LOCK    ),  -- step 33: LOCK --door--> LOCK, new cell LOCK x door
-        (ARM        , LOCK    ),  -- step 34: LOCK --arm--> LOCK, new cell LOCK x arm
-        (MRESET     , IDLE    ),  -- step 35: LOCK --mreset--> IDLE, new cell LOCK x mreset
-        (ARM        , ISARMED ),  -- step 36: IDLE --arm--> ARMED, repeat IDLE x arm, a bridge to reach the next new cell
-        (DOOR       , TRIG    ),  -- step 37: ARMED --door--> TRIG, repeat ARMED x door, a bridge to reach the next new cell
-        (DELAY      , ALARM   ),  -- step 38: TRIG --delay--> A0, repeat TRIG x delay, a bridge to reach the next new cell
-        (WRONG_PIN  , ALARM   ),  -- step 39: A0 --wrongPin--> A1, repeat A0 x wrongPin, a bridge to reach the next new cell
-        (MRESET     , ALARM   ),  -- step 40: A1 --mreset--> A1, new cell A1 x mreset
-        (WRONG_PIN  , ALARM   ),  -- step 41: A1 --wrongPin--> A2, repeat A1 x wrongPin, a bridge to reach the next new cell
-        (DELAY      , ALARM   ),  -- step 42: A2 --delay--> A2, new cell A2 x delay
-        (MOTION_HOME, ALARM   ),  -- step 43: A2 --motionHome--> A2, new cell A2 x motionHome
-        (MOTION_AWAY, ALARM   ),  -- step 44: A2 --motionAway--> A2, new cell A2 x motionAway
-        (WINDOW     , ALARM   ),  -- step 45: A2 --window--> A2, new cell A2 x window
-        (DOOR       , ALARM   ),  -- step 46: A2 --door--> A2, new cell A2 x door
-        (ARM        , ALARM   ),  -- step 47: A2 --arm--> A2, new cell A2 x arm
-        (RIGHT_PIN  , DISARMED),  -- step 48: A2 --rightPin--> DIS, new cell A2 x rightPin
-        (MOTION_AWAY, IDLE    ),  -- step 49: DIS --motionAway--> IDLE, new cell DIS x motionAway
-        (ARM        , ISARMED ),  -- step 50: IDLE --arm--> ARMED, repeat IDLE x arm, a bridge to reach the next new cell
-        (MRESET     , ISARMED ),  -- step 51: ARMED --mreset--> ARMED, new cell ARMED x mreset
-        (WRONG_PIN  , ISARMED ),  -- step 52: ARMED --wrongPin--> ARMED, new cell ARMED x wrongPin
-        (RIGHT_PIN  , ISARMED ),  -- step 53: ARMED --rightPin--> ARMED, new cell ARMED x rightPin
-        (DELAY      , ISARMED ),  -- step 54: ARMED --delay--> ARMED, new cell ARMED x delay
-        (MOTION_HOME, ISARMED ),  -- step 55: ARMED --motionHome--> ARMED, new cell ARMED x motionHome
-        (MOTION_AWAY, TRIG    ),  -- step 56: ARMED --motionAway--> TRIG, new cell ARMED x motionAway
-        (DELAY      , ALARM   ),  -- step 57: TRIG --delay--> A0, repeat TRIG x delay, a bridge to reach the next new cell
-        (MRESET     , ALARM   ),  -- step 58: A0 --mreset--> A0, new cell A0 x mreset
-        (WRONG_PIN  , ALARM   ),  -- step 59: A0 --wrongPin--> A1, repeat A0 x wrongPin, a bridge to reach the next new cell
-        (DELAY      , ALARM   ),  -- step 60: A1 --delay--> A1, new cell A1 x delay
-        (MOTION_HOME, ALARM   ),  -- step 61: A1 --motionHome--> A1, new cell A1 x motionHome
-        (MOTION_AWAY, ALARM   ),  -- step 62: A1 --motionAway--> A1, new cell A1 x motionAway
-        (WINDOW     , ALARM   ),  -- step 63: A1 --window--> A1, new cell A1 x window
-        (DOOR       , ALARM   ),  -- step 64: A1 --door--> A1, new cell A1 x door
-        (ARM        , ALARM   ),  -- step 65: A1 --arm--> A1, new cell A1 x arm
-        (RIGHT_PIN  , DISARMED),  -- step 66: A1 --rightPin--> DIS, new cell A1 x rightPin
-        (WINDOW     , IDLE    ),  -- step 67: DIS --window--> IDLE, new cell DIS x window
-        (ARM        , ISARMED ),  -- step 68: IDLE --arm--> ARMED, repeat IDLE x arm, a bridge to reach the next new cell
-        (WINDOW     , TRIG    ),  -- step 69: ARMED --window--> TRIG, new cell ARMED x window
-        (MRESET     , TRIG    ),  -- step 70: TRIG --mreset--> TRIG, new cell TRIG x mreset
-        (WRONG_PIN  , TRIG    ),  -- step 71: TRIG --wrongPin--> TRIG, new cell TRIG x wrongPin
-        (RIGHT_PIN  , DISARMED),  -- step 72: TRIG --rightPin--> DIS, repeat TRIG x rightPin, a bridge to reach the next new cell
-        (DOOR       , IDLE    ),  -- step 73: DIS --door--> IDLE, new cell DIS x door
-        (MRESET     , IDLE    ),  -- step 74: IDLE --mreset--> IDLE, new cell IDLE x mreset
-        (WRONG_PIN  , IDLE    ),  -- step 75: IDLE --wrongPin--> IDLE, new cell IDLE x wrongPin
-        (RIGHT_PIN  , IDLE    ),  -- step 76: IDLE --rightPin--> IDLE, new cell IDLE x rightPin
-        (DELAY      , IDLE    ),  -- step 77: IDLE --delay--> IDLE, new cell IDLE x delay
-        (MOTION_HOME, IDLE    ),  -- step 78: IDLE --motionHome--> IDLE, new cell IDLE x motionHome
-        (MOTION_AWAY, IDLE    ),  -- step 79: IDLE --motionAway--> IDLE, new cell IDLE x motionAway
-        (WINDOW     , IDLE    ),  -- step 80: IDLE --window--> IDLE, new cell IDLE x window
-        (DOOR       , IDLE    ),  -- step 81: IDLE --door--> IDLE, new cell IDLE x door
-        (ARM        , ISARMED ),  -- step 82: IDLE --arm--> ARMED, repeat IDLE x arm, a bridge to reach the next new cell
-        (ARM        , ISARMED ),  -- step 83: ARMED --arm--> ARMED, new cell ARMED x arm
-        (DOOR       , TRIG    ),  -- step 84: ARMED --door--> TRIG, repeat ARMED x door, a bridge to reach the next new cell
-        (MOTION_HOME, TRIG    ),  -- step 85: TRIG --motionHome--> TRIG, new cell TRIG x motionHome
-        (MOTION_AWAY, TRIG    ),  -- step 86: TRIG --motionAway--> TRIG, new cell TRIG x motionAway
-        (WINDOW     , TRIG    ),  -- step 87: TRIG --window--> TRIG, new cell TRIG x window
-        (DOOR       , TRIG    ),  -- step 88: TRIG --door--> TRIG, new cell TRIG x door
-        (ARM        , TRIG    ),  -- step 89: TRIG --arm--> TRIG, new cell TRIG x arm
-        (DELAY      , ALARM   ),  -- step 90: TRIG --delay--> A0, repeat TRIG x delay, a bridge to reach the next new cell
-        (DELAY      , ALARM   ),  -- step 91: A0 --delay--> A0, new cell A0 x delay
-        (MOTION_HOME, ALARM   ),  -- step 92: A0 --motionHome--> A0, new cell A0 x motionHome
-        (MOTION_AWAY, ALARM   ),  -- step 93: A0 --motionAway--> A0, new cell A0 x motionAway
-        (WINDOW     , ALARM   ),  -- step 94: A0 --window--> A0, new cell A0 x window
-        (DOOR       , ALARM   ),  -- step 95: A0 --door--> A0, new cell A0 x door
-        (ARM        , ALARM   ),  -- step 96: A0 --arm--> A0, new cell A0 x arm
-        (RIGHT_PIN  , DISARMED),  -- step 97: A0 --rightPin--> DIS, new cell A0 x rightPin
-        (ARM        , IDLE    )   -- step 98: DIS --arm--> IDLE, new cell DIS x arm
+    type modelState is (M_IDLE, M_ARMED, M_TRIG, M_A0, M_A1, M_A2, M_DIS, M_LOCK);
+    type matrixType is array (modelState, inputKind) of modelState;
+
+    constant MATRIX : matrixType := (
+        M_IDLE  => (ARM => M_ARMED, others => M_IDLE),
+        M_ARMED => (DOOR | WINDOW | MOTION_AWAY => M_TRIG, others => M_ARMED),
+        M_TRIG  => (DELAY => M_A0, RIGHT_PIN => M_DIS, others => M_TRIG),
+        M_A0    => (RIGHT_PIN => M_DIS, WRONG_PIN => M_A1, others => M_A0),
+        M_A1    => (RIGHT_PIN => M_DIS, WRONG_PIN => M_A2, others => M_A1),
+        M_A2    => (RIGHT_PIN => M_DIS, WRONG_PIN => M_LOCK, others => M_A2),
+        M_DIS   => (others => M_IDLE),
+        M_LOCK  => (MRESET => M_IDLE, others => M_LOCK)
     );
+
+    function shows (m : modelState) return stateKind is
+    begin
+        case m is
+            when M_IDLE              => return IDLE;
+            when M_ARMED             => return ISARMED;
+            when M_TRIG              => return TRIG;
+            when M_A0 | M_A1 | M_A2  => return ALARM;
+            when M_DIS               => return DISARMED;
+            when M_LOCK              => return LOCK;
+        end case;
+    end function shows;
+
+    function postmanTour return tourArray is
+        type useTable   is array (modelState, inputKind) of natural;
+        type balTable   is array (modelState) of integer;
+        type stateList  is array (0 to 255) of modelState;
+        type inputList  is array (0 to 255) of inputKind;
+        type seenTable  is array (modelState) of boolean;
+        type fromState  is array (modelState) of modelState;
+        type fromInput  is array (modelState) of inputKind;
+        variable uses    : useTable := (others => (others => 1));
+        variable balance : balTable := (others => 0);
+        variable queue   : stateList;
+        variable head, tail : natural;
+        variable seen    : seenTable;
+        variable prevS   : fromState;
+        variable prevI   : fromInput;
+        variable a, b, v : modelState;
+        variable found   : boolean;
+        variable stackS  : stateList;
+        variable stackI  : inputList;
+        variable sp      : natural;
+        variable outS    : stateList;
+        variable outI    : inputList;
+        variable n       : natural := 0;
+        variable tour    : tourArray(0 to 255);
+    begin
+        for s in modelState loop
+            for g in inputKind loop
+                balance(s) := balance(s) + 1;
+                balance(MATRIX(s, g)) := balance(MATRIX(s, g)) - 1;
+            end loop;
+        end loop;
+
+        loop
+            found := false;
+            for s in modelState loop
+                if balance(s) < 0 and not found then
+                    a := s;
+                    found := true;
+                end if;
+            end loop;
+            exit when not found;
+
+            seen := (others => false);
+            seen(a) := true;
+            queue(0) := a;
+            head := 0;
+            tail := 1;
+            found := false;
+            while head < tail and not found loop
+                v := queue(head);
+                head := head + 1;
+                if balance(v) > 0 then
+                    b := v;
+                    found := true;
+                else
+                    for g in inputKind loop
+                        if not seen(MATRIX(v, g)) then
+                            seen(MATRIX(v, g)) := true;
+                            prevS(MATRIX(v, g)) := v;
+                            prevI(MATRIX(v, g)) := g;
+                            queue(tail) := MATRIX(v, g);
+                            tail := tail + 1;
+                        end if;
+                    end loop;
+                end if;
+            end loop;
+
+            v := b;
+            while v /= a loop
+                uses(prevS(v), prevI(v)) := uses(prevS(v), prevI(v)) + 1;
+                v := prevS(v);
+            end loop;
+            balance(a) := balance(a) + 1;
+            balance(b) := balance(b) - 1;
+        end loop;
+
+        stackS(0) := M_IDLE;
+        stackI(0) := ARM;
+        sp := 1;
+        while sp > 0 loop
+            v := stackS(sp - 1);
+            found := false;
+            for g in inputKind loop
+                if uses(v, g) > 0 and not found then
+                    uses(v, g) := uses(v, g) - 1;
+                    stackS(sp) := MATRIX(v, g);
+                    stackI(sp) := g;
+                    sp := sp + 1;
+                    found := true;
+                end if;
+            end loop;
+            if not found then
+                sp := sp - 1;
+                outS(n) := stackS(sp);
+                outI(n) := stackI(sp);
+                n := n + 1;
+            end if;
+        end loop;
+
+        for k in 0 to n - 2 loop
+            tour(k) := (stimulus => outI(n - 2 - k), expected => shows(outS(n - 2 - k)));
+        end loop;
+        return tour(0 to n - 2);
+    end function postmanTour;
+
+    constant POSTMAN_TOUR : tourArray := postmanTour;
 
 begin
 
@@ -262,14 +286,13 @@ begin
             end if;
         end procedure expect;
     begin
-        -- Scenario 1: normal cycle, arm in AWAY, an intruder opens the door, the owner disarms in time
         if SCENARIO = 0 or SCENARIO = 1 then
-            rst <= '1';  tick;  rst <= '0';                                -- clean start
-            expect(IDLE, "S1 reset");                                       -- system unarmed
-            apply(ARM);        expect(ISARMED,  "S1 arm in AWAY");          -- armed, monitoring sensors
-            apply(DOOR);       expect(TRIG,     "S1 door opens");           -- entry delay starts
-            apply(RIGHT_PIN);  expect(DISARMED, "S1 right PIN in time");    -- owner types 1967 before the delay ends
-            tick;              expect(IDLE,     "S1 back to IDLE");         -- DISARMED returns to IDLE by itself
+            rst <= '1';  tick;  rst <= '0';
+            expect(IDLE, "S1 reset");
+            apply(ARM);        expect(ISARMED,  "S1 arm in AWAY");
+            apply(DOOR);       expect(TRIG,     "S1 door opens");
+            apply(RIGHT_PIN);  expect(DISARMED, "S1 right PIN in time");
+            tick;              expect(IDLE,     "S1 back to IDLE");
             report "SCENARIO 1 FINISHED!!!";
         end if;
 
@@ -297,18 +320,16 @@ begin
             report "SCENARIO 2 FINISHED!!!";
         end if;
 
-
-        -- Scenario 3: the all-cell transition tour (the A in MIRAGE)
         if SCENARIO = 0 or SCENARIO = 3 then
-            rst <= '1';  tick;  rst <= '0';                                -- start every tour from a clean reset
-            expect(IDLE, "S3 reset");                                       -- the tour begins in IDLE
-            for g in POSTMAN_TOUR'range loop                                -- walk all 99 steps in order
-                apply(POSTMAN_TOUR(g).stimulus);                            -- press this step's input for one clock
-                expect(POSTMAN_TOUR(g).expected,                            -- compare the outputs with the matrix
-                       "S3 step " & integer'image(g));                     -- name the step in any error message
-            end loop;                                                       -- every cell has now been exercised
+            rst <= '1';  tick;  rst <= '0';
+            expect(IDLE, "S3 reset");
+            for g in POSTMAN_TOUR'range loop
+                apply(POSTMAN_TOUR(g).stimulus);
+                expect(POSTMAN_TOUR(g).expected,
+                       "S3 step " & integer'image(g));
+            end loop;
             report "SCENARIO 3 FINISHED: " & integer'image(POSTMAN_TOUR'length) &
-                   " steps, all 72 transitions covered";                    -- coverage summary for the screenshot
+                   " steps, all 72 transitions covered";
         end if;
 
         report "TOTAL ERRORS: " & integer'image(errorCount) & " !!!";
