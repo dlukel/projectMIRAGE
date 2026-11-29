@@ -5,7 +5,6 @@
 -- A  all-cell tour (scenario 3)
 -- G  guaranteed fail-secure
 -- E  encoded states, 4 bits apart
--- A mirage looks real but isn't. Neither is an illegal state code, and this design never trusts one.
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -54,6 +53,7 @@ architecture sim of alarm_controller_tb is
         stimulus : inputKind;
         expected : stateKind;
     end record;
+
     type tourArray is array (natural range <>) of tourStep;
 
     type modelState is (M_IDLE, M_ARMED, M_TRIG, M_A0, M_A1, M_A2, M_DIS, M_LOCK);
@@ -287,12 +287,15 @@ begin
         end procedure expect;
     begin
         if SCENARIO = 0 or SCENARIO = 1 then
-            rst <= '1';  tick;  rst <= '0';
-            expect(IDLE, "S1 reset");
+            rst <= '1';  
+            tick;
+            rst <= '0';
+            expect(IDLE, "S1 RESET");
             apply(ARM);        expect(ISARMED,  "S1 arm in AWAY");
             apply(DOOR);       expect(TRIG,     "S1 door opens");
             apply(RIGHT_PIN);  expect(DISARMED, "S1 right PIN in time");
-            tick;              expect(IDLE,     "S1 back to IDLE");
+            tick;              
+            expect(IDLE,     "S1 back to IDLE");
             report "SCENARIO 1 FINISHED!!!";
         end if;
 
@@ -321,15 +324,17 @@ begin
         end if;
 
         if SCENARIO = 0 or SCENARIO = 3 then
-            rst <= '1';  tick;  rst <= '0';
+            rst <= '1';  
+            tick;
+            rst <= '0';
             expect(IDLE, "S3 reset");
             for g in POSTMAN_TOUR'range loop
                 apply(POSTMAN_TOUR(g).stimulus);
-                expect(POSTMAN_TOUR(g).expected,
-                       "S3 step " & integer'image(g));
+                expect(POSTMAN_TOUR(g).expected, 
+                "S3 step " & integer'image(g));
             end loop;
             report "SCENARIO 3 FINISHED: " & integer'image(POSTMAN_TOUR'length) &
-                   " steps, all 72 transitions covered";
+                   " STEPS, ALL 72 TRANSITIONS COVERED";
         end if;
 
         report "TOTAL ERRORS: " & integer'image(errorCount) & " !!!";
