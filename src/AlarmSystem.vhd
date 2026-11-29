@@ -60,7 +60,8 @@ begin
             entryChime     => entryChime,
             sirenDrive     => sirenDrive,
             acceptTone     => acceptTone,
-            lockoutLamp    => lockoutLamp
+            lockoutLamp    => lockoutLamp,
+            stateOut       => open
         );
 
 end architecture Structural;

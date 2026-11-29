@@ -19,7 +19,8 @@ entity AlarmController is
         entryChime     :   out std_logic;
         sirenDrive     :   out std_logic;
         acceptTone     :   out std_logic;
-        lockoutLamp    :   out std_logic
+        lockoutLamp    :   out std_logic;
+        stateOut       :   out std_logic_vector(6 downto 0)
     );
 end entity AlarmController;
 
@@ -128,4 +129,6 @@ architecture RTL of AlarmController is
                     sirenDrive <= '1';
             end case;
         end process outputLogic;
+    stateOut <= currentState;
+
 end architecture RTL;
