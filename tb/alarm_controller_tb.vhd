@@ -34,6 +34,7 @@ architecture sim of alarm_controller_tb is
     signal pinDigit1      : std_logic_vector(3 downto 0) := (others => '0');
     signal pinDigit0      : std_logic_vector(3 downto 0) := (others => '0');
     signal armedLamp      : std_logic;
+    signal homeLamp       : std_logic;
     signal entryChime     : std_logic;
     signal sirenDrive     : std_logic;
     signal acceptTone     : std_logic;
@@ -42,11 +43,11 @@ architecture sim of alarm_controller_tb is
     signal errorCount : natural := 0;
     signal simDone    : boolean := false;
 
-    type inputKind is (ARM, DOOR, WINDOW, MOTION_AWAY,
-                        MOTION_HOME, DELAY, RIGHT_PIN,
-                        WRONG_PIN, MRESET);
+    type inputKind is (ARM_HOME, ARM_AWAY, DOOR, WINDOW,
+                       MOTION, DELAY, RIGHT_PIN,
+                       WRONG_PIN, MRESET);
 
-    type stateKind is (IDLE, ISARMED, TRIG, ALARM,
+    type stateKind is (IDLE, HOME, AWAY, TRIG, ALARM,
                        DISARMED, LOCK, ILLEGAL);
 
     type tourStep is record
@@ -56,12 +57,13 @@ architecture sim of alarm_controller_tb is
 
     type tourArray is array (natural range <>) of tourStep;
 
-    type modelState is (M_IDLE, M_ARMED, M_TRIG, M_A0, M_A1, M_A2, M_DIS, M_LOCK);
+    type modelState is (M_IDLE, M_HOME, M_AWAY, M_TRIG, M_A0, M_A1, M_A2, M_DIS, M_LOCK);
     type matrixType is array (modelState, inputKind) of modelState;
 
     constant MATRIX : matrixType := (
-        M_IDLE  => (ARM => M_ARMED, others => M_IDLE),
-        M_ARMED => (DOOR | WINDOW | MOTION_AWAY => M_TRIG, others => M_ARMED),
+        M_IDLE  => (ARM_HOME => M_HOME, ARM_AWAY => M_AWAY, others => M_IDLE),
+        M_HOME  => (DOOR | WINDOW => M_TRIG, others => M_HOME),
+        M_AWAY  => (DOOR | WINDOW | MOTION => M_TRIG, others => M_AWAY),
         M_TRIG  => (DELAY => M_A0, RIGHT_PIN => M_DIS, others => M_TRIG),
         M_A0    => (RIGHT_PIN => M_DIS, WRONG_PIN => M_A1, others => M_A0),
         M_A1    => (RIGHT_PIN => M_DIS, WRONG_PIN => M_A2, others => M_A1),
@@ -74,7 +76,8 @@ architecture sim of alarm_controller_tb is
     begin
         case m is
             when M_IDLE              => return IDLE;
-            when M_ARMED             => return ISARMED;
+            when M_HOME              => return HOME;
+            when M_AWAY              => return AWAY;
             when M_TRIG              => return TRIG;
             when M_A0 | M_A1 | M_A2  => return ALARM;
             when M_DIS               => return DISARMED;
@@ -159,7 +162,7 @@ architecture sim of alarm_controller_tb is
         end loop;
 
         stackS(0) := M_IDLE;
-        stackI(0) := ARM;
+        stackI(0) := ARM_HOME;
         sp := 1;
         while sp > 0 loop
             v := stackS(sp - 1);
@@ -211,6 +214,7 @@ begin
             pinDigit1      => pinDigit1,
             pinDigit0      => pinDigit0,
             armedLamp      => armedLamp,
+            homeLamp       => homeLamp,
             entryChime     => entryChime,
             sirenDrive     => sirenDrive,
             acceptTone     => acceptTone,
@@ -218,18 +222,19 @@ begin
         );
 
     stimulus : process
-        function observed (armed, chime, siren, tone, locked : std_logic) 
+        function observed (armed, homeLit, chime, siren, tone, locked : std_logic)
             return stateKind is
-            variable outs : std_logic_vector(4 downto 0);
+            variable outs : std_logic_vector(5 downto 0);
         begin
-            outs := armed & chime & siren & tone & locked;
+            outs := armed & homeLit & chime & siren & tone & locked;
             case outs is
-                when "00000" => return IDLE;
-                when "10000" => return ISARMED;
-                when "11000" => return TRIG;
-                when "10100" => return ALARM;
-                when "00010" => return DISARMED;
-                when "10101" => return LOCK;
+                when "000000" => return IDLE;
+                when "110000" => return HOME;
+                when "100000" => return AWAY;
+                when "101000" => return TRIG;
+                when "100100" => return ALARM;
+                when "000010" => return DISARMED;
+                when "100101" => return LOCK;
                 when others  => return ILLEGAL;
             end case;
         end function observed;
@@ -252,11 +257,11 @@ begin
         procedure apply (what : in inputKind) is
         begin
             case what is
-                when ARM         => armRequest <= '1';
+                when ARM_HOME    => homeMode <= '1'; armRequest <= '1';
+                when ARM_AWAY    => homeMode <= '0'; armRequest <= '1';
                 when DOOR        => doorContact <= '1';
                 when WINDOW      => windowContact <= '1';
-                when MOTION_AWAY => homeMode <= '0'; pirMotion <= '1';
-                when MOTION_HOME => homeMode <= '1'; pirMotion <= '1';
+                when MOTION      => pirMotion <= '1';
                 when DELAY       => entryDelayDone <= '1';
                 when RIGHT_PIN   => typePin("0001", "1001", "0110", "0111");
                 when WRONG_PIN   => typePin("0000", "0000", "0000", "0000");
@@ -276,10 +281,10 @@ begin
         procedure expect (want : in stateKind; step : in string) is
             variable got : stateKind;
         begin
-            got := observed(armedLamp, entryChime, sirenDrive, acceptTone, lockoutLamp);
+            got := observed(armedLamp, homeLamp, entryChime, sirenDrive, acceptTone, lockoutLamp);
             if got /= want then
                 report step & ": expected " & stateKind'image(want)
-                            & "BUT saw " & stateKind'image(got) 
+                            & " BUT saw " & stateKind'image(got) 
                             & "!!!" 
                             severity error;
                 errorCount <= errorCount + 1;
@@ -291,7 +296,7 @@ begin
             tick;
             rst <= '0';
             expect(IDLE, "S1 RESET");
-            apply(ARM);        expect(ISARMED,  "S1 arm in AWAY");
+            apply(ARM_AWAY);   expect(AWAY,     "S1 arm in AWAY");
             apply(DOOR);       expect(TRIG,     "S1 door opens");
             apply(RIGHT_PIN);  expect(DISARMED, "S1 right PIN in time");
             tick;              
@@ -305,15 +310,16 @@ begin
             rst <= '0';
             expect(IDLE, "S2 RESET");
 
-            apply(ARM);        expect(ISARMED,  "S2 arm");
+            apply(ARM_HOME);   expect(HOME,     "S2 arm in HOME");
+            apply(MOTION);     expect(HOME,     "S2 motion ignored at HOME");
             apply(WINDOW);     expect(TRIG,     "S2 window opens");
             apply(DELAY);      expect(ALARM,    "S2 delay runs out");
             apply(WRONG_PIN);  expect(ALARM,    "S2 wrong PIN stays in ALARM");
             apply(RIGHT_PIN);  expect(DISARMED, "S2 right PIN disarms");
             tick;              expect(IDLE,     "S2 back to IDLE");
 
-            apply(ARM);        expect(ISARMED,  "S2 re-arm");
-            apply(DOOR);       expect(TRIG,     "S2 door opens");
+            apply(ARM_AWAY);   expect(AWAY,     "S2 re-arm in AWAY");
+            apply(MOTION);     expect(TRIG,     "S2 motion triggers in AWAY");
             apply(DELAY);      expect(ALARM,    "S2 alarm again");
             apply(WRONG_PIN);  expect(ALARM,    "S2 strike 1");
             apply(WRONG_PIN);  expect(ALARM,    "S2 strike 2");
@@ -334,7 +340,10 @@ begin
                 "S3 step " & integer'image(g));
             end loop;
             report "SCENARIO 3 FINISHED: " & integer'image(POSTMAN_TOUR'length) &
-                   " STEPS, ALL 72 TRANSITIONS COVERED";
+                   " STEPS, ALL " &
+                   integer'image((modelState'pos(modelState'high) + 1) *
+                                 (inputKind'pos(inputKind'high) + 1)) &
+                   " TRANSITIONS COVERED";
         end if;
 
         report "TOTAL ERRORS: " & integer'image(errorCount) & " !!!";

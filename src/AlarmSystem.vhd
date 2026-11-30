@@ -19,6 +19,7 @@ entity AlarmSystem is
         pinDigit1      : in  std_logic_vector(3 downto 0);
         pinDigit0      : in  std_logic_vector(3 downto 0);
         armedLamp      : out std_logic;
+        homeLamp       : out std_logic;
         entryChime     : out std_logic;
         sirenDrive     : out std_logic;
         acceptTone     : out std_logic;
@@ -57,6 +58,7 @@ begin
             masterReset    => masterReset,
             faultMask      => faultMask,
             armedLamp      => armedLamp,
+            homeLamp       => homeLamp,
             entryChime     => entryChime,
             sirenDrive     => sirenDrive,
             acceptTone     => acceptTone,

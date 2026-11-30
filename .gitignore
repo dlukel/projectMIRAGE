@@ -1,0 +1,5 @@
+vivado/mirage/
+*.jou
+*.log
+*.str
+.Xil/

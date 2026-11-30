@@ -16,6 +16,7 @@ entity AlarmController is
         masterReset    :   in  std_logic;
         faultMask      :   in  std_logic_vector(6 downto 0);
         armedLamp      :   out std_logic;
+        homeLamp       :   out std_logic;
         entryChime     :   out std_logic;
         sirenDrive     :   out std_logic;
         acceptTone     :   out std_logic;
@@ -27,7 +28,8 @@ end entity AlarmController;
 architecture RTL of AlarmController is
     subtype stateCode is std_logic_vector(6 downto 0);
     constant IDLE      : stateCode := "0000000";
-    constant ISARMED   : stateCode := "0001111";
+    constant ARMED_HOME : stateCode := "0001111";
+    constant ARMED_AWAY : stateCode := "1100110";
     constant TRIGGERED : stateCode := "0110011";
     constant ALARM     : stateCode := "0111100";
     constant DISARMED  : stateCode := "1010101";
@@ -82,12 +84,17 @@ architecture RTL of AlarmController is
             nextState <= currentState;
             case currentState is
                 when IDLE =>
-                    if armRequest = '1' then
-                        nextState <= ISARMED;
+                    if armRequest = '1' and homeMode = '1' then
+                        nextState <= ARMED_HOME;
+                    elsif armRequest = '1' then
+                        nextState <= ARMED_AWAY;
                     end if;
-                when ISARMED =>
-                    if doorContact = '1' or windowContact = '1' or 
-                        (pirMotion = '1' and homeMode = '0') then
+                when ARMED_HOME =>
+                    if doorContact = '1' or windowContact = '1' then
+                        nextState <= TRIGGERED;
+                    end if;
+                when ARMED_AWAY =>
+                    if doorContact = '1' or windowContact = '1' or pirMotion = '1' then
                         nextState <= TRIGGERED;
                     end if;
                 when TRIGGERED =>
@@ -124,11 +131,15 @@ architecture RTL of AlarmController is
             sirenDrive  <= '0';
             acceptTone  <= '0';
             lockoutLamp <= '0';
+            homeLamp    <= '0';
 
             case currentState is
                 when IDLE =>
                     null;
-                when ISARMED =>
+                when ARMED_HOME =>
+                    armedLamp <= '1';
+                    homeLamp <= '1';
+                when ARMED_AWAY =>
                     armedLamp <= '1';
                 when TRIGGERED =>
                     armedLamp <= '1';

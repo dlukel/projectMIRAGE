@@ -49,6 +49,7 @@ begin
         case stateCode is
             when "0000000" => word <= "IdLE";
             when "0001111" => word <= "Arnd";
+            when "1100110" => word <= "Arnd";
             when "0110011" => word <= "trIG";
             when "0111100" => word <= "ALAr";
             when "1010101" => word <= "OPEn";
@@ -80,7 +81,7 @@ begin
         end case;
     end process letterDecoder;
 
-    promptPicker : process (lockout, digitCount, homeMode)
+    promptPicker : process (lockout, digitCount, homeMode, stateCode)
     begin
         if lockout = '1' then
             prompt <= "CALL";
@@ -90,6 +91,10 @@ begin
             prompt <= "P-- ";
         elsif digitCount = 3 then
             prompt <= "P---";
+        elsif stateCode = "0001111" then
+            prompt <= "In  ";
+        elsif stateCode = "1100110" then
+            prompt <= "Out ";
         elsif homeMode = '1' then
             prompt <= "In  ";
         else
