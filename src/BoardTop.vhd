@@ -58,6 +58,7 @@ architecture Structural of BoardTop is
     signal entryDelayDone : std_logic;
     signal faultMask      : std_logic_vector(6 downto 0);
     signal armedLamp      : std_logic;
+    signal homeLamp       : std_logic;
     signal sirenDrive     : std_logic;
     signal acceptTone     : std_logic;
     signal lockoutLamp    : std_logic;
@@ -258,6 +259,7 @@ begin
             masterReset => resetPulse,
             faultMask => faultMask,
             armedLamp => armedLamp,
+            homeLamp => homeLamp,
             entryChime => entryChime,
             sirenDrive => sirenDrive,
             acceptTone => acceptTone,
@@ -295,6 +297,7 @@ begin
     led(2) <= sirenDrive;
     led(3) <= acceptTone;
     led(4) <= lockoutLamp;
-    led(15 downto 5) <= (others => '0');
+    led(5) <= homeLamp;
+    led(15 downto 6) <= (others => '0');
 
 end architecture Structural;
