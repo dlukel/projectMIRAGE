@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+<defs>
+<radialGradient id="bg" cx="30%" cy="40%" r="80%"><stop offset="0" stop-color="#161618"/><stop offset="1" stop-color="#000000"/></radialGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="scan" x1="0" x2="1"><stop offset="0" stop-color="#c7c7cc" stop-opacity="0"/><stop offset="0.5" stop-color="#c7c7cc" stop-opacity="0.13"/><stop offset="1" stop-color="#c7c7cc" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="1200" height="400" rx="22" fill="url(#bg)"/>
+<rect x="0.5" y="0.5" width="1199" height="399" rx="22" fill="none" stroke="#c7c7cc" stroke-opacity="0.18"/>
+<rect x="40" y="38" width="560" height="42" rx="8" fill="url(#scan)"><animateTransform attributeName="transform" type="translate" values="0 0;0 266;0 0" dur="10s" repeatCount="indefinite"/></rect>
+<text x="206" y="64.0" text-anchor="end" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="600" letter-spacing="1.4" fill="#f5f5f7">IDLE</text>
+<rect x="230" y="44" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="266" y="44" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="302" y="44" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="338" y="44" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="374" y="44" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="410" y="44" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="446" y="44" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<text x="496" y="64.0" font-family="'SFMono-Regular','JetBrains Mono',Consolas,'Liberation Mono',monospace" font-size="12.5" letter-spacing="2" fill="#c7c7cc">0000000</text>
+<text x="206" y="102.0" text-anchor="end" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="600" letter-spacing="1.4" fill="#f5f5f7">ARMED HOME</text>
+<rect x="230" y="82" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="266" y="82" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="302" y="82" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="338" y="82" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="374" y="82" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="410" y="82" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="446" y="82" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<text x="496" y="102.0" font-family="'SFMono-Regular','JetBrains Mono',Consolas,'Liberation Mono',monospace" font-size="12.5" letter-spacing="2" fill="#c7c7cc">0001111</text>
+<text x="206" y="140.0" text-anchor="end" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="600" letter-spacing="1.4" fill="#f5f5f7">ARMED AWAY</text>
+<rect x="230" y="120" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="266" y="120" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="302" y="120" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="338" y="120" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="374" y="120" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="410" y="120" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="446" y="120" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<text x="496" y="140.0" font-family="'SFMono-Regular','JetBrains Mono',Consolas,'Liberation Mono',monospace" font-size="12.5" letter-spacing="2" fill="#c7c7cc">1100110</text>
+<text x="206" y="178.0" text-anchor="end" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="600" letter-spacing="1.4" fill="#f5f5f7">TRIGGERED</text>
+<rect x="230" y="158" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="266" y="158" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="302" y="158" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="338" y="158" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="374" y="158" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="410" y="158" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="446" y="158" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<text x="496" y="178.0" font-family="'SFMono-Regular','JetBrains Mono',Consolas,'Liberation Mono',monospace" font-size="12.5" letter-spacing="2" fill="#c7c7cc">0110011</text>
+<text x="206" y="216.0" text-anchor="end" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="600" letter-spacing="1.4" fill="#f5f5f7">ALARM</text>
+<rect x="230" y="196" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="266" y="196" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="302" y="196" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="338" y="196" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="374" y="196" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="410" y="196" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="446" y="196" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<text x="496" y="216.0" font-family="'SFMono-Regular','JetBrains Mono',Consolas,'Liberation Mono',monospace" font-size="12.5" letter-spacing="2" fill="#c7c7cc">0111100</text>
+<text x="206" y="254.0" text-anchor="end" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="600" letter-spacing="1.4" fill="#f5f5f7">DISARMED</text>
+<rect x="230" y="234" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="266" y="234" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="302" y="234" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="338" y="234" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="374" y="234" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="410" y="234" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="446" y="234" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<text x="496" y="254.0" font-family="'SFMono-Regular','JetBrains Mono',Consolas,'Liberation Mono',monospace" font-size="12.5" letter-spacing="2" fill="#c7c7cc">1010101</text>
+<text x="206" y="292.0" text-anchor="end" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="600" letter-spacing="1.4" fill="#f5f5f7">LOCKOUT</text>
+<rect x="230" y="272" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="266" y="272" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="302" y="272" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="338" y="272" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="374" y="272" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="410" y="272" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="446" y="272" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<text x="496" y="292.0" font-family="'SFMono-Regular','JetBrains Mono',Consolas,'Liberation Mono',monospace" font-size="12.5" letter-spacing="2" fill="#c7c7cc">1011010</text>
+<text x="206" y="330.0" text-anchor="end" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="600" letter-spacing="1.4" fill="#86868b">SPARE</text>
+<rect x="230" y="310" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="0.35" stroke="#2c2c2e"/>
+<rect x="266" y="310" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="0.35" stroke="#2c2c2e"/>
+<rect x="302" y="310" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="338" y="310" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="0.35" stroke="#2c2c2e"/>
+<rect x="374" y="310" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="410" y="310" width="30" height="30" rx="6" fill="#141416" fill-opacity="1" stroke="#2c2c2e"/>
+<rect x="446" y="310" width="30" height="30" rx="6" fill="#e5e5ea" fill-opacity="0.35" stroke="#2c2c2e"/>
+<text x="496" y="330.0" font-family="'SFMono-Regular','JetBrains Mono',Consolas,'Liberation Mono',monospace" font-size="12.5" letter-spacing="2" fill="#86868b">1101001</text>
+<rect x="263" y="193" width="36" height="36" rx="8" fill="none" stroke="#ffffff" stroke-width="2" filter="url(#glow)" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5;0.52;0.72;0.74;1" dur="8s" repeatCount="indefinite"/></rect>
+<rect x="371" y="193" width="36" height="36" rx="8" fill="none" stroke="#ffffff" stroke-width="2" filter="url(#glow)" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.54;0.56;0.72;0.74;1" dur="8s" repeatCount="indefinite"/></rect>
+<rect x="443" y="193" width="36" height="36" rx="8" fill="none" stroke="#ffffff" stroke-width="2" filter="url(#glow)" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.58;0.6;0.72;0.74;1" dur="8s" repeatCount="indefinite"/></rect>
+<text x="680" y="92" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" letter-spacing="5" fill="#86868b">WHY THIS ENCODING</text>
+<text x="680" y="150" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="200" font-size="54" fill="#f5f5f7">d = 4</text>
+<text x="680" y="196" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15.5" fill="#f5f5f7"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.308;1" dur="1.30s" fill="freeze"/>Every pair of states differs in exactly 4 of 7 bits.</text>
+<text x="680" y="226" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15.5" fill="#f5f5f7"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.500;1" dur="1.80s" fill="freeze"/>Flip up to 3 bits and you never land on another state.</text>
+<text x="680" y="256" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15.5" fill="#f5f5f7"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.609;1" dur="2.30s" fill="freeze"/>The decoder sees an illegal code and goes to ALARM.</text>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6;0.62;0.72;0.74;1" dur="8s" repeatCount="indefinite"/><rect x="680" y="300" width="240" height="34" rx="17" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.7"/><text x="800" y="322" text-anchor="middle" font-family="'SFMono-Regular','JetBrains Mono',Consolas,'Liberation Mono',monospace" font-size="12.5" letter-spacing="1.5" fill="#ffffff">3 FLIPS  ILLEGAL  ALARM</text></g>
+</svg>
