@@ -4,11 +4,11 @@ use ieee.numeric_std.all;
 
 entity FaultInjector is
     port (
-        clk         :       in std_logic;
-        rst         :       in std_logic;
-        attack      :       in std_logic;
-        randomWord  :       in std_logic_vector(15 downto 0);
-        faultMask   :       out std_logic_vector(6 downto 0)
+        clk        : in  std_logic;
+        rst        : in  std_logic;
+        attack     : in  std_logic;
+        randomWord : in  std_logic_vector(15 downto 0);
+        faultMask  : out std_logic_vector(6 downto 0)
     );
 end entity FaultInjector;
 
@@ -21,10 +21,13 @@ begin
     posA <= to_integer(unsigned(randomWord(2 downto 0)));
     posB <= to_integer(unsigned(randomWord(5 downto 3)));
     posC <= to_integer(unsigned(randomWord(8 downto 6)));
-    maskLoop : for g in 0 to 6 generate 
+
+    -- THREE random positions from 0 to 7 and position 7 does not exist, so the mask has 0 to 3 bits
+    -- and never 4, the most our simplex code can always catch
+    maskLoop : for g in 0 to 6 generate
         pickMask(g) <= '1' when posA = g or posB = g or posC = g else '0';
     end generate maskLoop;
-    
+
     fire : process (clk)
     begin
         if rising_edge(clk) then

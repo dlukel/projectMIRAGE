@@ -3,15 +3,15 @@ use ieee.std_logic_1164.all;
 
 entity MaskedPinChecker is
     generic (
-        N_DIGITS    :   positive := 4;
-        STORED_PIN  :   std_logic_vector := B"0001_1001_0110_0111"
+        N_DIGITS   : positive := 4;
+        STORED_PIN : std_logic_vector := B"0001_1001_0110_0111"
     );
     port (
-        keyEnter    :   in  std_logic;
-        typedPin    :   in  std_logic_vector(4*N_DIGITS - 1 downto 0);
-        mask        :   in  std_logic_vector(4*N_DIGITS - 1 downto 0);
-        pinAccepted :   out std_logic;
-        pinRejected :   out std_logic
+        keyEnter    : in  std_logic;
+        typedPin    : in  std_logic_vector(4*N_DIGITS - 1 downto 0);
+        mask        : in  std_logic_vector(4*N_DIGITS - 1 downto 0);
+        pinAccepted : out std_logic;
+        pinRejected : out std_logic
     );
 end entity MaskedPinChecker;
 
@@ -24,6 +24,9 @@ architecture RTL of MaskedPinChecker is
     attribute DONT_TOUCH : string;
     attribute DONT_TOUCH of mismatch, allEqual, maskedTyped, maskedStored : signal is "TRUE";
 begin
+    -- both PINs get XORed with the SAME fresh random word, (a xor m) = (b xor m) only when a = b
+    -- so the answer stays the same while the values on the comparator wires keep changing
+    -- and someone probing them does not see the real PIN
     maskedTyped  <= typedPin xor mask;
     maskedStored <= PIN xor mask;
 

@@ -3,19 +3,19 @@ use ieee.std_logic_1164.all;
 
 entity BoardTop is
     port (
-        clk       : in  std_logic;
-        cpuReset  : in  std_logic;
-        sw        : in  std_logic_vector(15 downto 0);
-        btnC      : in  std_logic;
-        btnU      : in  std_logic;
-        btnD      : in  std_logic;
-        btnL      : in  std_logic;
-        btnR      : in  std_logic;
-        led       : out std_logic_vector(15 downto 0);
-        seg       : out std_logic_vector(6 downto 0);
-        an        : out std_logic_vector(7 downto 0);
-        audPwm    : out std_logic;
-        audSd     : out std_logic
+        clk      : in  std_logic;
+        cpuReset : in  std_logic;
+        sw       : in  std_logic_vector(15 downto 0);
+        btnC     : in  std_logic;
+        btnU     : in  std_logic;
+        btnD     : in  std_logic;
+        btnL     : in  std_logic;
+        btnR     : in  std_logic;
+        led      : out std_logic_vector(15 downto 0);
+        seg      : out std_logic_vector(6 downto 0);
+        an       : out std_logic_vector(7 downto 0);
+        audPwm   : out std_logic;
+        audSd    : out std_logic
     );
 end entity BoardTop;
 
@@ -66,228 +66,233 @@ architecture Structural of BoardTop is
     signal pinWindowShut  : std_logic;
 
 begin
+    -- CPU RESET on the Nexys is active low so we flip it into our rst
+    -- the ONE input we never pass through a synchronizer, and since rst also clears LOCKOUT
+    -- on a real install this button would sit behind a key
     rst <= not cpuReset;
 
     enterSyncU : entity work.Synchronizer
         port map (
-            clk => clk,
+            clk     => clk,
             asyncIn => btnC,
             syncOut => enterSync
         );
-    
-    enterDebU : entity work.Debouncer 
+
+    enterDebU : entity work.Debouncer
         port map (
-            clk => clk,
-            rst => rst,
+            clk   => clk,
+            rst   => rst,
             noisy => enterSync,
             clean => enterClean
         );
-    
+
     enterEdgeU : entity work.EdgeDetector
         port map (
-            clk => clk,
-            cleaned => enterClean,
+            clk         => clk,
+            cleaned     => enterClean,
             edgeCleaned => enterPulse
         );
 
     armSyncU : entity work.Synchronizer
         port map (
-            clk => clk,
+            clk     => clk,
             asyncIn => btnU,
             syncOut => armSync
         );
 
     armDebU : entity work.Debouncer
         port map (
-            clk => clk,
-            rst => rst,
+            clk   => clk,
+            rst   => rst,
             noisy => armSync,
             clean => armClean
         );
 
     armEdgeU : entity work.EdgeDetector
         port map (
-            clk => clk,
-            cleaned => armClean,
+            clk         => clk,
+            cleaned     => armClean,
             edgeCleaned => armPulse
         );
 
     resetSyncU : entity work.Synchronizer
         port map (
-            clk => clk,
+            clk     => clk,
             asyncIn => btnD,
             syncOut => resetSync
         );
 
     resetDebU : entity work.Debouncer
         port map (
-            clk => clk,
-            rst => rst,
+            clk   => clk,
+            rst   => rst,
             noisy => resetSync,
             clean => resetClean
         );
 
     resetEdgeU : entity work.EdgeDetector
         port map (
-            clk => clk,
-            cleaned => resetClean,
+            clk         => clk,
+            cleaned     => resetClean,
             edgeCleaned => resetPulse
         );
 
     attackSyncU : entity work.Synchronizer
         port map (
-            clk => clk,
+            clk     => clk,
             asyncIn => btnL,
             syncOut => attackSync
         );
 
     attackDebU : entity work.Debouncer
         port map (
-            clk => clk,
-            rst => rst,
+            clk   => clk,
+            rst   => rst,
             noisy => attackSync,
             clean => attackClean
         );
 
     attackEdgeU : entity work.EdgeDetector
         port map (
-            clk => clk,
-            cleaned => attackClean,
+            clk         => clk,
+            cleaned     => attackClean,
             edgeCleaned => attackPulse
         );
 
     pinEntryU : entity work.PinEntry
         port map (
-            clk => clk,
-            rst => rst,
-            digitIn => sw(3 downto 0),
+            clk        => clk,
+            rst        => rst,
+            digitIn    => sw(3 downto 0),
             digitEnter => enterPulse,
             clearEntry => pinWindowShut,
-            typedPin => typedPin,
-            keyEnter => keyEnter,
+            typedPin   => typedPin,
+            keyEnter   => keyEnter,
             digitCount => digitCount
         );
 
     temperatureU : entity work.TemperatureBit
         port map (
-            clk => clk,
+            clk     => clk,
             tempBit => tempSample
         );
 
     entropyU : entity work.EntropySource
         port map (
-            clk => clk,
-            enable => '1',
-            tempBit => tempSample,
+            clk        => clk,
+            enable     => '1',
+            tempBit    => tempSample,
             entropyBit => entropyBit
         );
 
     lfsrU : entity work.LFSR16
         port map (
-            clk => clk,
-            rst => rst,
-            entropyIn => entropyBit,
+            clk        => clk,
+            rst        => rst,
+            entropyIn  => entropyBit,
             randomWord => randomWord
         );
 
     checkerU : entity work.MaskedPinChecker
         port map (
-            keyEnter => keyEnter,
-            typedPin => typedPin,
-            mask => randomWord,
+            keyEnter    => keyEnter,
+            typedPin    => typedPin,
+            mask        => randomWord,
             pinAccepted => pinOk,
             pinRejected => pinBad
         );
 
     doorSyncU : entity work.Synchronizer
         port map (
-            clk => clk,
+            clk     => clk,
             asyncIn => sw(4),
             syncOut => doorSync
         );
 
     windowSyncU : entity work.Synchronizer
         port map (
-            clk => clk,
+            clk     => clk,
             asyncIn => sw(5),
             syncOut => windowSync
         );
 
     motionSyncU : entity work.Synchronizer
         port map (
-            clk => clk,
+            clk     => clk,
             asyncIn => sw(6),
             syncOut => motionSync
         );
 
     homeSyncU : entity work.Synchronizer
         port map (
-            clk => clk,
+            clk     => clk,
             asyncIn => sw(7),
             syncOut => homeSync
         );
 
     timerU : entity work.EntryTimer
         port map (
-            clk => clk,
-            rst => rst,
+            clk    => clk,
+            rst    => rst,
             enable => entryChime,
-            done => entryDelayDone
+            done   => entryDelayDone
         );
 
     faultU : entity work.FaultInjector
         port map (
-            clk => clk,
-            rst => rst,
-            attack => attackPulse,
+            clk        => clk,
+            rst        => rst,
+            attack     => attackPulse,
             randomWord => randomWord,
-            faultMask => faultMask
+            faultMask  => faultMask
         );
 
     controllerU : entity work.AlarmController
         port map (
-            clk => clk,
-            rst => rst,
-            armRequest => armPulse,
-            pirMotion => motionSync,
-            doorContact => doorSync,
-            windowContact => windowSync,
-            homeMode => homeSync,
+            clk            => clk,
+            rst            => rst,
+            armRequest     => armPulse,
+            pirMotion      => motionSync,
+            doorContact    => doorSync,
+            windowContact  => windowSync,
+            homeMode       => homeSync,
             entryDelayDone => entryDelayDone,
-            pinAccepted => pinOk,
-            pinRejected => pinBad,
-            masterReset => resetPulse,
-            faultMask => faultMask,
-            armedLamp => armedLamp,
-            homeLamp => homeLamp,
-            entryChime => entryChime,
-            sirenDrive => sirenDrive,
-            acceptTone => acceptTone,
-            lockoutLamp => lockoutLamp,
-            stateOut => stateCode
+            pinAccepted    => pinOk,
+            pinRejected    => pinBad,
+            masterReset    => resetPulse,
+            faultMask      => faultMask,
+            armedLamp      => armedLamp,
+            homeLamp       => homeLamp,
+            entryChime     => entryChime,
+            sirenDrive     => sirenDrive,
+            acceptTone     => acceptTone,
+            lockoutLamp    => lockoutLamp,
+            stateOut       => stateCode
         );
 
     displayU : entity work.SevenSegment
         port map (
-            clk => clk,
-            rst => rst,
-            stateCode => stateCode,
-            homeMode => homeSync,
+            clk        => clk,
+            rst        => rst,
+            stateCode  => stateCode,
+            homeMode   => homeSync,
             digitCount => digitCount,
-            lockout => lockoutLamp,
-            segments => seg,
-            anodes => an
+            lockout    => lockoutLamp,
+            segments   => seg,
+            anodes     => an
         );
 
     toneU : entity work.ToneGenerator
         port map (
-            clk => clk,
-            rst => rst,
-            sirenOn => sirenDrive,
-            chimeOn => entryChime,
+            clk      => clk,
+            rst      => rst,
+            sirenOn  => sirenDrive,
+            chimeOn  => entryChime,
             audioOut => audPwm
         );
 
+    -- the keypad only listens while the chime or the siren is on, so digits typed while idle
+    -- or armed are thrown away and cannot sit there waiting for the next attempt
     pinWindowShut <= not (entryChime or sirenDrive);
 
     audSd <= '1';

@@ -3,28 +3,28 @@ use ieee.std_logic_1164.all;
 
 entity SevenSegment is
     generic (
-        REFRESH_COUNT   :   positive := 12_500
+        REFRESH_COUNT : positive := 12_500
     );
     port (
-        clk         :   in std_logic;
-        rst         :   in std_logic;
-        stateCode   :   in std_logic_vector(6 downto 0);
-        homeMode    :   in std_logic;
-        digitCount  :   in integer range 0 to 4;
-        lockout     :   in std_logic;
-        segments    :   out std_logic_vector(6 downto 0);
-        anodes      :   out std_logic_vector(7 downto 0)
+        clk        : in  std_logic;
+        rst        : in  std_logic;
+        stateCode  : in  std_logic_vector(6 downto 0);
+        homeMode   : in  std_logic;
+        digitCount : in  integer range 0 to 4;
+        lockout    : in  std_logic;
+        segments   : out std_logic_vector(6 downto 0);
+        anodes     : out std_logic_vector(7 downto 0)
     );
 end entity SevenSegment;
 
-architecture RTL of SevenSegment is 
+architecture RTL of SevenSegment is
     signal refreshCount : integer range 0 to REFRESH_COUNT := 0;
     signal digitSelect  : integer range 0 to 7 := 0;
     signal word         : string(1 to 4) := "    ";
     signal letter       : character := ' ';
     signal prompt       : string(1 to 4) := "    ";
     signal fullWord     : string(1 to 8) := "        ";
-begin 
+begin
     scanner : process (clk)
     begin
         if rising_edge(clk) then
@@ -54,6 +54,9 @@ begin
             when "0111100" => word <= "ALAr";
             when "1010101" => word <= "OPEn";
             when "1011010" => word <= "LOC ";
+
+            -- any illegal code would show dashes, but it only lives for one clock before the decoder
+            -- sends it to ALARM, so after an attack the display jumps straight to ALAr
             when others    => word <= "----";
         end case;
     end process wordPicker;

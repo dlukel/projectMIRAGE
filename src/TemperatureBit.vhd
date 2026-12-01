@@ -25,28 +25,28 @@ begin
             INIT_42 => X"0800"
         )
         port map (
-            DCLK      => clk,
-            RESET     => '0',
-            DADDR     => "0000000",
-            DEN       => readEn,
-            DWE       => '0',
-            DI        => (others => '0'),
-            DO        => dataOut,
-            DRDY      => dataReady,
-            EOC       => endOfConv,
-            CHANNEL   => channel,
-            CONVST    => '0',
-            CONVSTCLK => '0',
-            VP        => '0',
-            VN        => '0',
-            VAUXP     => (others => '0'),
-            VAUXN     => (others => '0'),
-            ALM       => open,
-            OT        => open,
-            BUSY      => open,
-            EOS       => open,
-            MUXADDR   => open,
-            JTAGBUSY  => open,
+            DCLK         => clk,
+            RESET        => '0',
+            DADDR        => "0000000",
+            DEN          => readEn,
+            DWE          => '0',
+            DI           => (others => '0'),
+            DO           => dataOut,
+            DRDY         => dataReady,
+            EOC          => endOfConv,
+            CHANNEL      => channel,
+            CONVST       => '0',
+            CONVSTCLK    => '0',
+            VP           => '0',
+            VN           => '0',
+            VAUXP        => (others => '0'),
+            VAUXN        => (others => '0'),
+            ALM          => open,
+            OT           => open,
+            BUSY         => open,
+            EOS          => open,
+            MUXADDR      => open,
+            JTAGBUSY     => open,
             JTAGLOCKED   => open,
             JTAGMODIFIED => open
         );
@@ -60,6 +60,8 @@ begin
                 readEn <= '0';
             end if;
             if dataReady = '1' then
+                -- the 12 bit result sits in bits 15 downto 4, so bit 4 is its least significant bit
+                -- which is mostly noise, and noise is what we want
                 lastBit <= dataOut(4);
             end if;
         end if;

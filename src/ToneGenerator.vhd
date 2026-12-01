@@ -3,20 +3,20 @@ use ieee.std_logic_1164.all;
 
 entity ToneGenerator is
     generic(
-        CLOCK_RATE      :   positive := 100_000_000;
-        WARBLE_COUNT    :   positive := 50_000_000;
-        SIREN_LOW_COUNT :   positive := 83_333;
-        SIREN_HIGH_COUNT:   positive := 55_555;
-        CHIME_COUNT     :   positive := 50_000
+        CLOCK_RATE       : positive := 100_000_000;
+        WARBLE_COUNT     : positive := 50_000_000;
+        SIREN_LOW_COUNT  : positive := 83_333;
+        SIREN_HIGH_COUNT : positive := 55_555;
+        CHIME_COUNT      : positive := 50_000
     );
     port(
-        clk         :       in std_logic;
-        rst         :       in std_logic;
-        sirenOn     :       in std_logic;
-        chimeOn     :       in std_logic;
-        audioOut    :       out std_logic   
+        clk      : in  std_logic;
+        rst      : in  std_logic;
+        sirenOn  : in  std_logic;
+        chimeOn  : in  std_logic;
+        audioOut : out std_logic
     );
-end entity ToneGenerator; 
+end entity ToneGenerator;
 
 architecture RTL of ToneGenerator is
     signal wave         :   std_logic := '0';
@@ -39,7 +39,7 @@ begin
             end if;
         end if;
     end process warbler;
-    
+
     selector : process (sirenOn, warble)
     begin
         if sirenOn = '1' and warble = '0' then
@@ -68,7 +68,9 @@ begin
             end if;
         end if;
     end process toner;
-    
+
+    -- the Nexys audio output is open drain, we pull it low or let it float and the filter on the board
+    -- does the rest, the siren swaps between two pitches every half second => the warble
     audioOut <= '0' when wave = '0' else 'Z';
 
 end architecture RTL;

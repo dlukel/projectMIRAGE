@@ -29,7 +29,9 @@ begin
             elsif clearEntry = '1' then
                 countReg <= 0;
                 fireReg <= '0';
-            elsif digitEnter = '1' and countReg = 3 then 
+
+            -- the fourth digit shifts in and fires keyEnter for one clock, so every four digits are one attempt
+            elsif digitEnter = '1' and countReg = 3 then
                 pinReg <= pinReg(11 downto 0) & digitIn;
                 countReg <= 0;
                 fireReg <= '1';
