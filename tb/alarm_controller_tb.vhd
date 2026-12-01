@@ -346,6 +346,7 @@ begin
                    " TRANSITIONS COVERED";
         end if;
 
+        wait for 0 ns;
         report "TOTAL ERRORS: " & integer'image(errorCount) & " !!!";
         simDone <= true;
         wait;

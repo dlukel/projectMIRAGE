@@ -34,8 +34,10 @@ architecture RTL of AlarmController is
     constant ALARM     : stateCode := "0111100";
     constant DISARMED  : stateCode := "1010101";
     constant LOCKOUT   : stateCode := "1011010";
-    signal currentState : stateCode;
+    signal currentState : stateCode := IDLE;
     signal nextState    : stateCode;
+    attribute fsm_encoding : string;
+    attribute fsm_encoding of currentState : signal is "none";
     signal strikeCount  :   integer range 0 to 2;
     signal lockLatch    :   std_logic := '0';
 
@@ -71,7 +73,7 @@ architecture RTL of AlarmController is
                     lockLatch <= '0';
                 elsif currentState = LOCKOUT and masterReset = '1' then
                     lockLatch <= '0';
-                elsif currentState = LOCKOUT then
+                elsif nextState = LOCKOUT then
                     lockLatch <= '1';
                 end if;
             end if;
