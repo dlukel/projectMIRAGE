@@ -1,0 +1,19 @@
+Scenario 4 results: pet-immune motion filter
+Data: TI PIR dataset, human vs dog
+Recordings: train 1200, cross-validation 600, test 200
+
+Cross-validation (used to choose the model):
+  Model A, peak-to-peak >= 81:      accuracy 83.8%, missed persons 20.0%, false alarms 12.3%
+  Model B, logistic regression:      accuracy 84.7%, missed persons 19.7%, false alarms 11.0%
+
+Chosen: Model B (slightly more accurate on cross-validation)
+
+Test set (run once):
+  Model B: accuracy 86.5%, missed persons 12.0%, false alarms 15.0%
+
+Model B for hardware:
+  scaler mean:  p2p 93.632, energy 118624.541
+  scaler scale: p2p 63.446, energy 153250.880
+  weights:      p2p 4.6524, energy -2.1034
+  intercept:    0.2223
+  rule: human if w_p2p*(p2p-mean_p2p)/scale_p2p + w_energy*(energy-mean_energy)/scale_energy + intercept >= 0
