@@ -61,7 +61,7 @@ ghdl -e --std=08 alarm_controller_tb
 ghdl -r --std=08 alarm_controller_tb -gSCENARIO=0
 ```
 
-You should see every scenario finish and `TOTAL ERRORS: 0 !!!` at the end. Pass `-gSCENARIO=1`, `2` or `3` to run one scenario on its own.
+You should see every scenario finish, then `TOTAL ERRORS: 0` and `TESTBENCH PASSED` at the end. Pass `-gSCENARIO=1` up to `6` to run one scenario on its own.
 
 **Open the full project in Vivado**
 
@@ -69,7 +69,21 @@ You should see every scenario finish and `TOTAL ERRORS: 0 !!!` at the end. Pass 
 vivado -source vivado/create_project.tcl
 ```
 
-The script builds the project for the Nexys A7-100T with every source, the pin constraints and the testbench already set up. Click **Run Behavioral Simulation** for the waveform, or **Generate Bitstream** for the board.
+The script builds the project for the Nexys A7-100T with every source, the pin constraints and the testbench already set up, and it loads the MIRAGE commands. Then type one of these in the Tcl console at the bottom of Vivado:
+
+```tcl
+mirage 3
+mirage 0
+peek 6 2us
+```
+
+`mirage N` runs scenario N to the end with the state, the strike count and the lock flag already on the waveform, so `mirage 3` is the postman tour and `mirage 0` runs all six. Scenarios 5 and 6 take a long time to the end, so `peek 6 2us` shows only the first 2 us of scenario 6. If you open the project again later from the Vivado start page, load the commands first with
+
+```tcl
+source [file join [get_property DIRECTORY [current_project]] .. mirage.tcl]
+```
+
+**Generate Bitstream** builds the board version.
 
 <br>
 

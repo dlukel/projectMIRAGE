@@ -19,4 +19,6 @@ set_property -name {xsim.simulate.runtime} -value {3us} -objects [get_filesets s
 update_compile_order -fileset sources_1
 update_compile_order -fileset sim_1
 
+source [file join $root vivado mirage.tcl]
+
 puts "MIRAGE project ready"
