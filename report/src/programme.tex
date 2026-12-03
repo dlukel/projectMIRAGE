@@ -1,0 +1,91 @@
+\documentclass[10pt]{article}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}[Numbers=Lining]
+\setsansfont{Inter}[UprightFont=*-Regular, BoldFont=*-SemiBold, ItalicFont=*-Italic, Extension=.otf, Path=/usr/share/fonts/opentype/inter/]
+\newfontfamily\displaythin{InterDisplay-Thin}[Extension=.otf, Path=/usr/share/fonts/opentype/inter/]
+\newfontfamily\interlight{Inter-Light}[Extension=.otf, Path=/usr/share/fonts/opentype/inter/]
+\newfontfamily\intermedium{Inter-Medium}[Extension=.otf, Path=/usr/share/fonts/opentype/inter/]
+\setmonofont{Latin Modern Mono}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage[a4paper, top=16mm, bottom=14mm, left=20mm, right=20mm]{geometry}
+\usepackage{xcolor, tikz, booktabs, array}
+\definecolor{mute}{gray}{0.45}
+\definecolor{hair}{gray}{0.78}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\tracked}[2]{{\addfontfeature{LetterSpace=#1}#2}}
+\newcommand{\kicker}[1]{{\sffamily\intermedium\fontsize{7.5}{9}\selectfont\color{mute}\tracked{32}{#1}}\par\vspace{2mm}}
+\newcommand{\st}[1]{\textsc{\lowercase{#1}}}
+\begin{document}
+
+\begin{center}
+{\sffamily\interlight\fontsize{8}{10}\selectfont\color{mute}\tracked{32}{AUB MEDITERRANEO \quad CSEN 203 DIGITAL SYSTEMS DESIGN}}\par
+\vspace{9mm}
+{\displaythin\fontsize{52}{54}\selectfont\tracked{60}{\hspace{0.6em}MIRAGE}}\par
+\vspace{3mm}
+{\sffamily\interlight\fontsize{12.5}{15}\selectfont A fail-secure multi-zone alarm controller in VHDL}\par
+\vspace{8mm}
+{\color{hair}\rule{0.35\textwidth}{0.4pt}}\par
+\vspace{6mm}
+{\sffamily\fontsize{9.5}{13}\selectfont
+Project demonstration presented by\\[1mm]
+{\fontsize{12}{15}\selectfont Loukas Louka \quad and \quad Stefanos Bordea}\\[3mm]
+to Dr Marios Touloupou\\[3mm]
+{\color{mute}Monday 7 December 2026}}\par
+\end{center}
+
+\vspace{7mm}
+\kicker{ABSTRACT}
+{\fontsize{10}{13.2}\selectfont
+The M.I.R.A.G.E. framework is a paradigm of designing and encoding the states of a finite state machine (FSM), where the machine is a Moore-type alarm controller written in the VHDL-2008 standard for the group project assigned by Dr Marios Touloupou in the fall term of 2026 for CSEN 203. Apart from the standard prerequisites for this project, its 7 states are stored as codewords of a 7-bit simplex code, 4 bits apart, giving it the powerful capability to be resistant to faults of up to 3 bits in the state register by any fault attack. As a direct consequence of the built-in protection mechanism, the fault-injected state can only end in \st{ALARM} or \st{LOCKOUT} by the nature of the MIRAGE protocol. The third scenario of the testbench, which is the embodiment of the MIRAGE protocol, drives all 81 state and input cells in 105 steps, the minimum number of steps given by the Chinese Postman problem. The fifth scenario applies every possible combination of the seven switch inputs, with no PIN, the correct PIN or a wrong one, for every state, and the sixth one hits each of those 3456 cases with every one of the 63 faults of up to 3 bits, 217\,728 injected faults in all. Combined, the scenarios catch all of the 13 planted bugs, and the same controller, running on the Artix-7 within the board design, meets the timing at 100\,MHz.\par}
+
+\vspace{8mm}
+\noindent
+\begin{minipage}[t]{0.47\textwidth}
+\kicker{PROGRAMME}
+{\fontsize{10}{14.5}\selectfont
+\begin{tabular}{@{}>{\color{mute}}l l@{}}
+I & The FSM, its tables and the encoding\\
+II & Scenario 3, all 81 cells in 105 steps\\
+III & Scenario 6, induced faults\\
+IV & \textbf{Live demonstration}\\
+V & One more thing\\
+VI & Questions\\
+\end{tabular}\par}
+\vspace{4mm}
+{\fontsize{8.5}{11}\selectfont\color{mute}Five minutes, followed by questions.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+\kicker{THE SEVEN CODEWORDS}
+\begin{tikzpicture}[x=4.3mm, y=4.3mm]
+\foreach \n [count=\r from 0] in {idle, armed\_home, armed\_away, triggered, alarm, disarmed, lockout} {
+  \node[anchor=east, font=\fontsize{7.5}{8}\selectfont\scshape] at (-0.3,-\r-0.45) {\n};
+}
+\input{fig/prog_grid.tex}
+\end{tikzpicture}\par
+\vspace{2mm}
+{\fontsize{8.5}{11}\selectfont\color{mute}Every pair of states differs in 4 bits, so no fault of 1 to 3 bits reaches another state. The 121 unused words lead to \st{ALARM}, or to \st{LOCKOUT} when the lock flag is set.}
+\end{minipage}
+
+\vspace{9mm}
+\kicker{IN NUMBERS}
+\begin{center}
+\sffamily
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cccccc@{}}
+{\displaythin\fontsize{21}{23}\selectfont 4} & {\displaythin\fontsize{21}{23}\selectfont 105} & {\displaythin\fontsize{21}{23}\selectfont 217\,728} & {\displaythin\fontsize{21}{23}\selectfont 0} & {\displaythin\fontsize{21}{23}\selectfont 13/13} & {\displaythin\fontsize{21}{23}\selectfont 100\,MHz}\\[1mm]
+\fontsize{6.6}{8}\selectfont\color{mute}bits between states & \fontsize{6.6}{8}\selectfont\color{mute}steps for 81 cells & \fontsize{6.6}{8}\selectfont\color{mute}injected faults & \fontsize{6.6}{8}\selectfont\color{mute}errors in six scenarios & \fontsize{6.6}{8}\selectfont\color{mute}planted bugs caught & \fontsize{6.6}{8}\selectfont\color{mute}timing met on the board\\
+\end{tabular*}
+\end{center}
+
+\vfill
+{\color{hair}\rule{\textwidth}{0.4pt}}\par\vspace{2mm}
+{\fontsize{7.6}{9.4}\selectfont\color{mute}
+Edmonds, J., \& Johnson, E. L. (1973). Matching, Euler tours and the Chinese postman. \textit{Mathematical Programming, 5}(1), 88-124.\\
+Harris, D. M., \& Harris, S. L. (2013). \textit{Digital design and computer architecture} (2nd ed.). Morgan Kaufmann.\\
+Hierholzer, C. (1873). Ueber die M\"oglichkeit, einen Linienzug ohne Wiederholung und ohne Unterbrechung zu umfahren. \textit{Mathematische Annalen, 6}, 30-32.\\
+MacWilliams, F. J., \& Sloane, N. J. A. (1977). \textit{The theory of error-correcting codes}. North-Holland.\\
+Touloupou, M. (2026). \textit{CSEN 203 Digital systems design} [Lecture slides]. AUB Mediterraneo.\par
+\vspace{2mm}
+The full report, the FSM tables, the Karnaugh maps and every screenshot are in the MIRAGE booklet. Source and testbench: github.com/dlukel/projectMIRAGE}
+\end{document}

@@ -1,0 +1,89 @@
+% Architecture schematic of AlarmSystem. Included by ieee.tex.
+\begin{tikzpicture}[x=1mm, y=1mm, font=\sffamily\fontsize{6.4}{7.6}\selectfont,
+    blk/.style={draw, line width=0.6pt, align=center, inner sep=1.5pt},
+    reg/.style={draw, line width=0.6pt, align=center, inner sep=1.5pt, fill=black!4},
+    w/.style={line width=0.45pt},
+    bus/.style={line width=1.1pt},
+    arr/.style={-{Latex[length=1.6mm, width=1.1mm]}},
+    pin/.style={anchor=east, inner sep=1pt},
+    opin/.style={anchor=west, inner sep=1pt},
+    lab/.style={inner sep=0.8pt, font=\sffamily\fontsize{5.6}{6.6}\selectfont},
+  ]
+  \newcommand{\buswidth}[3]{\draw[line width=0.35pt] ($(#1)+(-0.9,-1.2)$) -- ($(#1)+(0.9,1.2)$); \node[lab, anchor=#3] at ($(#1)+(0,1.3)$) {#2};}
+  \newcommand{\clk}[1]{\draw[line width=0.5pt] ($(#1)+(-1.6,0)$) -- ($(#1)+(0,1.6)$) -- ($(#1)+(1.6,0)$);}
+
+  % ---------------- PIN checker
+  \node[blk, minimum width=31mm, minimum height=22mm, anchor=south west] (pc) at (30,0) {};
+  \node[anchor=north west, font=\sffamily\bfseries\fontsize{6.6}{8}\selectfont] at (pc.north west) {PinChecker};
+  \node[blk, minimum width=12mm, minimum height=5.2mm, font=\sffamily\fontsize{5.6}{6.6}\selectfont] (ox) at (40,13.2) {OR of XOR};
+  \node[blk, minimum width=12mm, minimum height=5.2mm, font=\sffamily\fontsize{5.6}{6.6}\selectfont] (ax) at (40,5.6) {AND of XNOR};
+  \node[blk, minimum width=7mm, minimum height=12mm, font=\sffamily\fontsize{5.6}{6.6}\selectfont, align=center] (dec) at (54.5,9.4) {both\\agree\\$\wedge$\\enter};
+  \draw[w, arr] (ox.east) -- (dec.west |- ox.east);
+  \draw[w, arr] (ax.east) -- (dec.west |- ax.east);
+
+  % PIN inputs
+  \node[pin] at (24,16) {pinDigit3..0};
+  \draw[bus] (24.5,16) -- (31,16);
+  \draw[bus] (31,16) |- (ox.west);
+  \draw[bus] (31,16) |- (ax.west);
+  \buswidth{27.5,16}{16}{south}
+  \node[pin] at (24,3) {keyEnter};
+  \draw[w, arr] (24.5,3) -| (dec.south);
+
+  % ---------------- next-state logic
+  \node[blk, minimum width=26mm, minimum height=46mm, anchor=south west, align=center] (nsl) at (72,0) {};
+  \node[align=center] at ($(nsl.center)+(0,3)$) {\bfseries\fontsize{6.8}{8}\selectfont next-state\\\bfseries\fontsize{6.8}{8}\selectfont logic $\delta$\\[2.5mm]\fontsize{5.8}{7}\selectfont case on\\\fontsize{5.8}{7}\selectfont currentState\\[1.5mm]\fontsize{5.8}{7}\selectfont others $\rightarrow$\\\fontsize{5.8}{7}\selectfont ALARM or\\\fontsize{5.8}{7}\selectfont LOCKOUT};
+
+  \draw[w, arr] (dec.east |- 12.4,12.4) -- node[lab, above, pos=0.58] {pinAccepted} (72,12.4);
+  \draw[w, arr] (dec.east |- 6.4,6.4) -- node[lab, below, pos=0.58] {pinRejected} (72,6.4);
+
+  % sensor and command inputs
+  \foreach \y/\n in {42/armRequest, 39/homeMode, 36/pirMotion, 33/doorContact, 30/windowContact, 27/entryDelayDone, 24/masterReset} {
+    \node[pin] at (24,\y) {\n};
+    \draw[w, arr] (24.5,\y) -- (72,\y);
+  }
+
+  % ---------------- fault XOR and state register
+  \node[xor gate US, draw, logic gate inputs=nn, line width=0.6pt, minimum width=6.4mm, minimum height=5.2mm, rotate=0] (fx) at (110,23) {};
+  \draw[bus, arr] (98,0 |- fx.input 1) -- (fx.input 1);
+  \buswidth{102.6,0 |- fx.input 1}{7}{south}
+  \node[anchor=north, inner sep=1pt] (fm) at (103,-5) {faultMask};
+  \draw[bus, arr] (fm.north) |- (fx.input 2);
+  \buswidth{103,-1.5}{7}{west}
+
+  \node[reg, minimum width=13mm, minimum height=16mm, anchor=west, align=center] (sr) at (118,23) {\bfseries state\\\bfseries reg.\\[1mm]7 D-FF};
+  \draw[bus, arr] (fx.output) -- (sr.west);
+  \clk{$(sr.south)+(0,0)$}
+  \node[anchor=north, inner sep=1pt] (clk) at ($(sr.south)+(-3,-9)$) {clk};
+  \node[anchor=north, inner sep=1pt] (rst) at ($(sr.south)+(4.5,-9)$) {rst};
+  \draw[w, arr] (clk.north) |- ($(sr.south)+(-3,-4)$) -| ($(sr.south)+(0,0)$);
+  \draw[w, arr] (rst.north) -- ($(sr.south)+(4.5,0)$);
+
+  % ---------------- output logic
+  \node[blk, minimum width=16mm, minimum height=22mm, anchor=west, align=center] (ol) at (140,23) {\bfseries output\\\bfseries logic $\lambda$\\[1mm]Moore};
+  \draw[bus, arr] (sr.east) -- (ol.west);
+  \foreach \y/\n [count=\k] in {31/armedLamp, 28/homeLamp, 25/entryChime, 22/sirenDrive, 19/acceptTone, 16/lockoutLamp} {
+    \draw[w, arr] (156,\y) -- (161,\y);
+    \node[opin] at (161,\y) {\n};
+  }
+
+  % ---------------- feedback and protection registers
+  \coordinate (fb) at (135.5,23);
+  \fill (fb) circle (0.55);
+  \draw[bus] (fb) -- (135.5,55) -- (85,55);
+  \draw[bus, arr] (85,55) -- (85,46);
+  \node[reg, minimum width=14mm, minimum height=6mm, align=center] (sc) at (110,50.5) {strikes 0..2};
+  \node[reg, minimum width=14mm, minimum height=6mm, align=center] (lk) at (110,41.5) {lock flag};
+  \draw[w, arr] (sc.west) -- (101,50.5) |- (98,44.5);
+  \draw[w, arr] (lk.west) -- (98,41.5);
+  \draw[w] (122,55) -- (122,41.5);
+  \draw[w, arr] (122,50.5) -- (sc.east);
+  \draw[w, arr] (122,41.5) -- (lk.east);
+  \fill (122,55) circle (0.55);
+  \fill (122,50.5) circle (0.55);
+  \node[lab, anchor=south] at (100,55.2) {currentState};
+  \coordinate (nst) at (99.6,0 |- fx.input 1);
+  \fill (nst) circle (0.55);
+  \draw[w, arr] (nst) -- (99.6,35.2) -| (lk.south);
+  \node[lab, anchor=west, inner sep=0.6pt] at (110.5,36.6) {nextState${\,=\,}$LOCKOUT};
+\end{tikzpicture}

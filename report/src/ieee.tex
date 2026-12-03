@@ -1,0 +1,526 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+%---------------------------------------------------------------- fonts
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}[Numbers=Lining]
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}[Scale=1.02]
+\newfontfamily\interlight{Inter-Light}[Extension=.otf, Path=/usr/share/fonts/opentype/inter/]
+\newfontfamily\intermedium{Inter-Medium}[Extension=.otf, Path=/usr/share/fonts/opentype/inter/]
+\newfontfamily\displaythin{InterDisplay-Thin}[Extension=.otf, Path=/usr/share/fonts/opentype/inter/]
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+
+%---------------------------------------------------------------- IEEE geometry
+\usepackage[a4paper, top=14mm, bottom=16mm, left=11mm, right=11mm,
+            columnsep=5.5mm, headheight=10pt, headsep=5mm, footskip=8mm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{mute}{gray}{0.45}
+\usepackage{graphicx}
+\usepackage{booktabs, tabularx, array, multirow}
+\setlength{\heavyrulewidth}{0.5pt}
+\setlength{\lightrulewidth}{0.3pt}
+\usepackage{caption}
+\captionsetup{font=footnotesize, labelsep=period, skip=4pt}
+\captionsetup[figure]{name=Fig., justification=justified, singlelinecheck=true}
+\captionsetup[table]{name=TABLE, labelsep=newline, justification=centering, font={footnotesize,sc}, skip=3pt}
+\renewcommand{\thetable}{\Roman{table}}
+\usepackage{titlesec}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\makeatletter\renewcommand{\p@subsection}{\thesection-}\makeatother
+\titleformat{\section}{\centering\normalsize\scshape}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt plus 2pt}{4pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt}{2pt}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1.2em}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{circuits.logic.US, arrows.meta, calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\newcommand{\sig}[1]{\texttt{#1}}
+\newcommand{\st}[1]{\textsc{\lowercase{#1}}}
+\newcommand{\term}[1]{\textit{#1}}
+\newcommand{\res}[1]{\textbf{#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\tracked}[2]{{\addfontfeature{LetterSpace=#1}#2}}
+
+% The MIRAGE mark, flat, for print. #2 is the width.
+\newcommand{\miragemark}[2][black]{%
+  \begin{tikzpicture}[x=#2/300, y=-#2/300, baseline={-#2}]
+    \draw[#1, line width=#2*0.052, line join=miter, miter limit=12]
+      (462,300) .. controls (500,232) and (530,142) .. (549,88)
+                .. controls (568,142) and (602,232) .. (642,300);
+    \draw[#1, line width=#2*0.052, line join=miter, miter limit=12]
+      (558,300) .. controls (596,232) and (626,142) .. (645,88)
+                .. controls (664,142) and (698,232) .. (738,300);
+    \draw[#1, line width=#2*0.006] (430,300) -- (770,300);
+  \end{tikzpicture}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\scriptsize CSEN 203, AUB MEDITERRANEO, FALL 2026}
+\fancyhead[R]{\scriptsize MIRAGE: Matrix, Injected faults, Runtime guards, All-cell tour, Guaranteed fail-secure, Encoded states\quad\thepage}
+\fancypagestyle{bare}{\fancyhf{}}
+
+\providecommand{\bookletmode}{1}
+\AtBeginDocument{\fontsize{9}{10.2}\selectfont}\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}\setlength{\floatsep}{6pt plus 2pt minus 2pt}\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\begin{document}
+\ifnum\bookletmode=1
+
+%======================================================================
+%   FRONT COVER
+%======================================================================
+\onecolumn
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \node[inner sep=0pt] at (current page.center)
+    {\includegraphics[width=\paperwidth, height=\paperheight]{art/cover_front.png}};
+  \node[anchor=north, text=white!62!black]
+    at ($(current page.north)+(0,-17mm)$)
+    {\intermedium\fontsize{7.4}{9}\selectfont\tracked{34}{CSEN 203 \quad DIGITAL SYSTEMS DESIGN}};
+  \node[anchor=center, text=white!93!black]
+    at ($(current page.north)+(0,-191mm)$)
+    {\displaythin\fontsize{58}{60}\selectfont\hspace{0.5em}\tracked{50}{MIRAGE}};
+  \draw[white!45!black, line width=0.3pt]
+    ($(current page.north)+(-17mm,-205mm)$) -- ($(current page.north)+(17mm,-205mm)$);
+  \node[anchor=center, text=white!70!black]
+    at ($(current page.north)+(0,-214mm)$)
+    {\interlight\fontsize{12.5}{15}\selectfont A fail-secure multi-zone alarm controller};
+  \node[anchor=center, text=white!52!black]
+    at ($(current page.north)+(0,-224mm)$)
+    {\interlight\fontsize{7.6}{9}\selectfont\tracked{20}{Matrix \enspace Injected faults \enspace Runtime guards \enspace All-cell tour \enspace Guaranteed fail-secure \enspace Encoded states}};
+  \node[anchor=south, align=center, text=white!78!black]
+    at ($(current page.south)+(0,19mm)$)
+    {{\intermedium\fontsize{7.2}{9}\selectfont\color{white!55!black}\tracked{34}{PROJECT REPORT}}\\[5.5mm]
+     {\interlight\fontsize{11}{14}\selectfont Loukas Louka \qquad Stefanos Bordea}\\[2.2mm]
+     {\interlight\fontsize{8.6}{11}\selectfont\color{white!55!black}Instructor Dr Marios Touloupou \qquad AUB Mediterraneo \qquad December 2026}};
+\end{tikzpicture}
+\null
+\newpage
+
+%======================================================================
+%   HOW TO READ THIS BOOKLET
+%======================================================================
+\thispagestyle{empty}
+\vspace*{18mm}
+\begin{center}
+{\fontsize{20}{24}\selectfont How to Read This Booklet}\par\vspace{10mm}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}p{38mm} p{40mm} p{78mm}@{}}
+\toprule
+\textbf{Style} & \textbf{Example} & \textbf{Meaning}\\
+\midrule
+\textsc{Small capitals} & \st{ALARM}, \st{LOCKOUT} & a state of the finite state machine\\
+\texttt{Monospace} & \sig{faultMask}, \sig{pinAccepted} & a VHDL signal, port or generic\\
+\textit{Italic} & \term{minimum risk}, \term{excitation table} & a term as used in Dr Touloupou's lecture slides\\
+\textbf{Bold} & \res{217\,728 injected faults} & a measured or simulated result\\
+\underline{Underline} & \underline{M}atrix, \underline{I}njected faults & a letter of the name MIRAGE\\
+(Author, year, slide) & (Touloupou, 2026, Lectures 19-20, slide 6) & where a method comes from, listed in the References\\
+\bottomrule
+\end{tabular}\par\vspace{14mm}
+{\large\textbf{What is inside}}\par\vspace{4mm}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}p{62mm} p{94mm}@{}}
+\toprule
+\textbf{Part} & \textbf{Content}\\
+\midrule
+Drawing sheet & the construction of the MIRAGE mark\\
+\textbf{The report, 5 pages} & from \textsc{start of report} to \textsc{end of report}, the part that is graded under the five-page limit\\
+Fold-out state diagram & every state, transition, condition and output\\
+Appendix A & the FSM analysis in the lecture format: state and output table, assigned transition and excitation table\\
+Appendix B & simulator console, timing, utilisation, power, schematics, floorplan and the full Scenario 3 tour\\
+Appendix C & photos of the Nexys A7 running MIRAGE\\
+\bottomrule
+\end{tabular}
+\end{center}
+\newpage
+
+%======================================================================
+%   INSIDE COVER: THE DRAFTING SHEET
+%======================================================================
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \node[inner sep=0pt] at (current page.center)
+    {\includegraphics[width=\paperwidth, height=\paperheight]{art/drawing.pdf}};
+\end{tikzpicture}
+\null
+
+\fi
+%======================================================================
+%   PAPER
+%======================================================================
+\twocolumn[{%
+\begin{center}
+  \ifnum\bookletmode=1\vspace*{-4.5mm}{\scriptsize\tracked{30}{START OF REPORT}}\par\vspace{1mm}\fi
+  \miragemark{11mm}\par\vspace{3.5mm}
+  {\fontsize{23}{27}\selectfont MIRAGE: A Fail-Secure Multi-Zone\\[1pt] Alarm Controller in VHDL}\par\vspace{4.5mm}
+  \begin{tabular}{c@{\hspace{16mm}}c}
+    {\normalsize Loukas Louka} & {\normalsize Stefanos Bordea}\\[1pt]
+    {\footnotesize\itshape Computer Science and Engineering} & {\footnotesize\itshape Computer Science and Engineering}\\
+    {\footnotesize\itshape AUB Mediterraneo, Paphos, Cyprus} & {\footnotesize\itshape AUB Mediterraneo, Paphos, Cyprus}
+  \end{tabular}\par\vspace{6mm}
+\end{center}}]
+\setcounter{page}{1}
+
+{\fontsize{9}{10.6}\selectfont\bfseries
+\textit{Abstract.}\enspace The M.I.R.A.G.E. framework is a paradigm of designing and encoding the states of a finite state machine (FSM), where the machine is a Moore-type alarm controller written in the VHDL-2008 standard for the group project assigned by Dr Marios Touloupou in the fall term of 2026 for CSEN 203. Apart from the standard requirements of this project, its 7 states are stored as codewords of a 7-bit simplex code, 4 bits apart, giving it the powerful capability to be resistant to faults of up to 3 bits in the state register caused by any fault attack. As a direct consequence of the built-in protection mechanism, the fault-injected state can only end in \st{ALARM} or \st{LOCKOUT} by the nature of the MIRAGE protocol. In the testbench file that is run by the AMD Vivado software, the zeroth scenario runs all six scenarios back to back, having one cumulative error counter for all of them. The third scenario, which is the embodiment of the MIRAGE protocol, drives all 81 state and input cells in 105 steps, the minimum number of steps given by the Chinese Postman problem, incorporating its shortest-path detours and the Euler circuit of Hierholzer. The fifth scenario applies every possible combination of the seven switch inputs, with no PIN, the correct PIN or a wrong one, for every state, and the sixth one hits each of those 3456 cases with every one of the 63 faults of up to 3 bits, 217\,728 injected faults in all, to showcase the powerful character of simplex encoding. Combined, the scenarios catch all of the 13 planted bugs successfully without any problem, and the fault injection itself exposed a 1-clock gap in the lock flag, which a one-word change closed. Most importantly, the same controller, running on the Artix-7 within the board design, meets the timing at 100\,MHz with positive slack on both setup and hold.\par}
+\vspace{1.5mm}
+{\fontsize{9}{10.6}\selectfont\bfseries
+\textit{Index Terms:}\enspace finite state machine analysis, VHDL-2008, fail-secure design, simplex code state encoding, Chinese postman problem, transition tour, fault injection, mutation testing, FPGA.\par}
+
+%----------------------------------------------------------------------
+\section{Introduction}
+
+The overall task of the project is a synchronous controller on an FPGA for a home alarm with three sensors, covering motion, doors and windows, with a 4-digit PIN, 2 arming modes and a lockout after 3 consecutive wrong PINs. The correct behaviour is defined by the rules of the project spec sheet shared on Moodle by Dr Marios Touloupou as guidance for the project. The MIRAGE paradigm in the FSM and in its testbench adds the invaluable aspect that, in the most high-level terms, the controller stays secure when its own register is disrupted. No matter what the type of glitch is, whether it is a random upset or a deliberate fault attack corrupting up to 3 bits of the register, and no matter what an intruder tries to do to that register within those 3 bits that the Hamming distance ensures, the finite state machine leads to the siren, never to an unlocked state, and it is never bypassed by some unusual behaviour. The name MIRAGE encapsulates the method letter by letter, starting from M for the \underline{M}atrix of every state and possible input, I for the \underline{I}njected faults, R for the \underline{R}untime guards that catch an illegal code, A for the \underline{A}ll-cell transition tour, G for the \underline{G}uaranteed fail-secure decoder and E for the states \underline{E}ncoded 4 bits apart. The overall interface of the unit under test is listed in detail in Table~\ref{tab:io}.
+
+\begin{table}[t]
+\caption{Interface of the Unit Under Test}
+\label{tab:io}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\ttfamily}l c L@{}}
+\toprule
+\normalfont\bfseries Signal & \bfseries Dir. & \bfseries Function \\
+\midrule
+clk, rst & in & 100\,MHz clock, synchronous reset to IDLE \\
+armRequest & in & arm command \\
+homeMode & in & mode at arming: 1 is HOME, 0 is AWAY \\
+pirMotion & in & motion sensor \\
+doorContact & in & door contact \\
+windowContact & in & window contact \\
+entryDelayDone & in & end of the entry delay (a control signal) \\
+pinDigit3..0 & in & four BCD digits of the typed PIN \\
+keyEnter & in & one-clock strobe that submits the PIN \\
+masterReset & in & leaves LOCKOUT \\
+faultMask(6:0) & in & test hook XORed into the state register \\
+\midrule
+armedLamp & out & system armed \\
+homeLamp & out & HOME mode active \\
+entryChime & out & entry delay running \\
+sirenDrive & out & alarm sounding \\
+acceptTone & out & PIN accepted \\
+lockoutLamp & out & system locked out \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%----------------------------------------------------------------------
+\section{Architecture}
+
+In Fig.~\ref{fig:arch}, the structure is depicted, in which a combinational \sig{PinChecker} turns the typed digits into 2 decisions, \sig{pinAccepted} and \sig{pinRejected}. The next-state logic $\delta$ is composed of a single \sig{case} statement on the current state that combines these with the sensor and the command inputs. The result passes through an XOR gate with a fault mask, which is 0 in normal use and intentionally corrupts the result when it is set, letting the testbench and the board inject faults before it is stored in the register of 7 D flip-flops. Finally, the output logic $\lambda$ depends on the current state solely, and it makes the machine a Moore machine, with no path from the inputs straight to the outputs. Two small registers sit beside the state register to keep track, the strike counter that counts the wrong PIN attempts in \st{ALARM}, and the lock flag that remembers that \st{LOCKOUT} was reached, to keep the system in \st{LOCKOUT} even if a fault corrupts the state register.
+
+\begin{figure*}[t]
+\centering
+\input{fig/block.tex}
+\caption{Architecture of \sig{AlarmSystem}. Thick lines are buses, with their width marked. The strike counter also reads \sig{pinRejected} and \sig{rst}, and the lock flag reads \sig{masterReset} and \sig{rst}. These wires are left out for clarity.}
+\label{fig:arch}
+\end{figure*}
+
+%----------------------------------------------------------------------
+\section{States}
+
+The finite state machine that is being studied and designed is composed of 7 simplex-encoded legal states, which are described in more depth in Table~\ref{tab:states}. The complete diagram, with the condition on every edge and the outputs of every state, is the fold-out Fig.~\ref{fig:fsm} at the end of the report. Strictly speaking, the strike counter extends the state space into something broader than the seven codewords, since \st{ALARM} with 0, 1 or 2 strikes behaves differently on a wrong PIN, meaning there are different sub-states, A0, A1 and A2, which together comprise the overall \st{ALARM} state. In the depicted diagram, \st{ALARM} is kept as a single state with a counter, incorporating the usual extended notation that is used in diagrams in FSM analysis, while on the other hand, the testbench models the 3 cases as separate sub-states that comprise the superstate.
+
+\begin{table*}[t]
+\caption{The Seven States and the Fail-Secure Decoder}
+\label{tab:states}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}l >{\ttfamily}l L L L@{}}
+\toprule
+State & \normalfont\bfseries Code & \bfseries Entered when & \bfseries Outputs high, and behaviour & \bfseries Left when \\
+\midrule
+IDLE & 0000000 & reset, disarm or master reset & all outputs 0, waits for an arm command & \sig{armRequest}, into the mode given by \sig{homeMode} \\
+ARMED\_HOME & 0001111 & armed with \sig{homeMode} high & \sig{armedLamp}, \sig{homeLamp}. Motion is ignored & door or window opens \\
+ARMED\_AWAY & 1100110 & armed with \sig{homeMode} low & \sig{armedLamp}. All three sensors are watched & any of the three sensors fires \\
+TRIGGERED & 0110011 & a watched sensor fires & \sig{armedLamp}, \sig{entryChime} & correct PIN (to DISARMED), else \sig{entryDelayDone} (to ALARM) \\
+ALARM & 0111100 & the entry delay expires & \sig{armedLamp}, \sig{sirenDrive}. Wrong PINs are counted & correct PIN (to DISARMED), or the third wrong PIN (to LOCKOUT) \\
+DISARMED & 1010101 & a correct PIN & \sig{acceptTone} for one clock & always, on the next edge, to IDLE \\
+LOCKOUT & 1011010 & the third consecutive wrong PIN & \sig{armedLamp}, \sig{sirenDrive}, \sig{lockoutLamp}. A correct PIN is ignored & \sig{masterReset} (or \sig{rst}) \\
+\midrule
+\normalfont\itshape illegal & \normalfont\itshape 121 words & a fault corrupts the register & \sig{armedLamp}, \sig{sirenDrive} & next edge, to ALARM, or to LOCKOUT if the lock flag is set \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{From Specification to Logic}
+The overall controller mechanism, like the MIRAGE protocol, was derived with the clocked synchronous state machine \term{design procedure} taught in the course (Touloupou, 2026, Lectures 17-18, slide 22) and in the course textbook by Harris and Harris (2013, pp.~123-129), and each of its steps can be found here, since the inputs and outputs are fixed in Table~\ref{tab:io}, the states and their outputs in Table~\ref{tab:states} and the fold-out diagram, and what remains is the \term{transition table}, the reduction of the states, which is basically the \term{state minimization} of the course, the \term{state assignment} that is being incorporated (Section~\ref{sec:enc}), with its choice between \term{minimum risk} and \term{minimum cost} for the unused codes, which is the supreme factor that governs the advantages that the MIRAGE protocol embodies, and the two blocks of logic depicted in Fig.~\ref{fig:arch}.
+
+\textit{Transition table.} Table~\ref{tab:trans} gives a definite look-up of the next state for every state and input event. The \st{ALARM} state is listed once per strike count, because the count decides where a wrong PIN is going to lead the overall state machine. Every cell of the matrix is defined and the default is to hold, so the specification is fully complete and valid against the requirements of the spec sheet, and the synthesis carried out by Vivado cannot infer a latch. When two inputs arrive in the same clock, the order of the \sig{if} branches decides in each state. More specifically, in the \st{TRIGGERED} state and in \st{ALARM}, a correct PIN wins over the end of the delay and over a strike. Keep in mind that it is the same table that Scenario~3 walks cell by cell, using the ingenious Chinese Postman tour.
+
+\textit{State reduction.} Adhering to the definition used in the course (Touloupou, 2026, Lectures 19-20, slide 4), two states are equivalent only if they produce the same outputs and, for every input combination, lead to the same next state. The 7 simplex-encoded states of Table~\ref{tab:states} all depict different output patterns, so no pair is equivalent and 7 is the minimum, proven by this very check. The 3 \st{ALARM} rows share their outputs but not their behaviour, since one wrong PIN takes the two-strike row into \st{LOCKOUT} and leaves the other two in \st{ALARM}, so they are discrete sub-states of the superstate that cannot be fused together. So the machine really has 9 states in theory, once the 2 extra sub-states for the strike count are covered. They are, however, built as 7 encoded states accompanied by a 2-bit \term{synchronous strike counter} (Touloupou, 2026, Lectures 21-22, slide 11), which keeps the FSM diagram readable without hiding any special behaviour of this FSM.
+
+\textit{Excitation and output logic.} The machine uses D flip-flops, so, as in the course, the \term{excitation table} is the \term{transition table} itself, with the \term{excitation equation} $D = Q^{*}$ (Touloupou, 2026, Lectures 17-18, slide 27). The next-state block is a combinational \sig{case} on the current state whose branches are the rows of Table~\ref{tab:trans}, and the register loads
+\begin{equation}
+s^{+} = \delta(s,x)\oplus e ,
+\label{eq:next}
+\end{equation}
+where $\delta$ gives the next state as a function of the current state and the input, and $e$ is the fault mask, which injects faults on purpose to prove the resistance of the FSM against those kinds of errors and is zero in normal use. The output block is the second \sig{case}, depicted by the letter $\lambda$, on the state alone, which makes the machine a Moore machine with no combinational path from the inputs to the outputs, and its \sig{others} branch drives the outputs of \st{ALARM}, so an illegal state word can never silence the siren, whatever an intruder does to the state register. Where the logic is small enough, the minimized equations are derived by hand with \term{Karnaugh maps}, as in Step~5 of the lectures (Touloupou, 2026, Lectures 17-18, slide 28), and Fig.~\ref{fig:kmap} shows the maps of the strike counter. For the siren, \term{minimum cost} would give $\mathit{siren} = s_3 s_0'$ as a single gate, but an illegal word with $s_3 = 0$ would then silence the siren, so \term{minimum risk} is used, in the spirit of the \term{self-correcting counter} (Touloupou, 2026, Lectures 21-22, slide 34). The 7-bit next-state block depends on the 7 state bits and more than 10 inputs, far beyond what a Karnaugh map can hold, so for that block the minimization is carried out by Vivado synthesis, and after the implementation the whole controller takes \res{136 look-up tables} (LUTs).
+
+\input{fig/kmap.tex}
+
+\begin{table}[t]
+\caption{State Transition Table, Next State per Input Event}
+\label{tab:trans}
+\centering\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}l c c c c c c c c c@{}}
+\toprule
+\bfseries State & \bfseries Arm\,H & \bfseries Arm\,A & \bfseries Door & \bfseries Win. & \bfseries Mot. & \bfseries Delay & \bfseries PIN ok & \bfseries PIN bad & \bfseries MRst \\
+\midrule
+IDLE & AH & AA &  &  &  &  &  &  &  \\
+ARMED\_HOME &  &  & TR & TR &  &  &  &  &  \\
+ARMED\_AWAY &  &  & TR & TR & TR &  &  &  &  \\
+TRIGGERED &  &  &  &  &  & A0 & DI &  &  \\
+ALARM, 0 strikes &  &  &  &  &  &  & DI & A1 &  \\
+ALARM, 1 strike &  &  &  &  &  &  & DI & A2 &  \\
+ALARM, 2 strikes &  &  &  &  &  &  & DI & LO &  \\
+DISARMED & I & I & I & I & I & I & I & I & I \\
+LOCKOUT &  &  &  &  &  &  &  &  & I \\
+\bottomrule
+\multicolumn{10}{@{}p{\columnwidth}@{}}{\scriptsize An empty cell holds the state. I, AH, AA, TR, A0 to A2, DI and LO are the next states. Arm\,H and Arm\,A are \sig{armRequest} with \sig{homeMode} high or low.}
+\end{tabular*}
+\end{table}
+
+
+
+
+%----------------------------------------------------------------------
+\section{Design Decisions}
+
+\subsection{Moore Rather Than Mealy}
+A Moore machine was chosen in the design of the FSM because its outputs depend solely on the register state alone, on the memory elements of the sequential logic, without any input reaching the outputs directly (Touloupou, 2026, Lectures 17-18, slide 5; Harris \& Harris, 2013, pp.~132-134). So an input changing between the clock edges cannot reach the lamps or the siren, and only a sub-nanosecond decode glitch can actually follow an edge, which is harmless. A Mealy machine, whose outputs follow the inputs directly, solves a different problem and does not make sense for this one. The price is 1 clock of latency, 10\,ns at 100\,MHz, which is irrelevant for an alarm. It is also this property that allows the testbench later to recognize the state from the outputs alone (Section~\ref{sec:ver}).
+
+\subsection{How the PIN Comparison Is Modelled}
+The PIN comparison lives in its own entity, so that the state machine only ever sees \sig{pinAccepted} and \sig{pinRejected}, its two outputs, much like the public interface of an object in object-oriented programming, both valid while \sig{keyEnter} is high. The 4 digits form a 16-bit word that is compared with the stored PIN, given as a generic to that entity, and the digit count is a generic as well, so the same entity serves the 2-digit individual version, scalable and adhering to the do-not-repeat-yourself principle of different programming paradigms. The comparison is computed twice, along 2 separate paths, as a double protection against faults, since it is good practice to have such backup systems to minimize the risk of a fault attack by an intruder. More specifically, one path ORs the XOR of every bit pair to detect any difference, the other ANDs the XNOR of every bit pair to confirm equality, and a PIN is accepted only when both of these different but logically equivalent paths agree, while both nets carry \sig{DONT\_TOUCH} so that synthesis cannot merge them. From the cost aspect, the price is a handful of look-up tables, and the gain is that a stuck node inside either compare path can no longer open the system. The interface expects \sig{keyEnter} to be a 1-clock strobe, which the PIN entry block on the board produces once for every 4 digits, so every strobe counts as exactly 1 attempt. The FPGA also uses a masked variant of the checker that XORs both the typed and the stored PIN with the same fresh LFSR word before comparing them, so that the values on the operand wires of the comparator change every clock and reveal nothing about the PIN to a probe on their own.
+
+\subsection{How the Entry Delay Is Handled}
+Adhering to the requirements of the spec sheet, the delay is modelled as a control input, the \sig{entryDelayDone} signal, which keeps the state machine independent of time. On the board, the same input is driven by a separate counter, which counts the actual ticks of the board clock, and given that the clock runs at 100\,MHz, 100 million ticks per second, the 15\,s of the delay are 1.5 billion ticks. So the controller that was simulated is exactly the one that runs on the hardware. A maximal-length linear feedback shift register could replace the binary counter at a lower cost, since it needs no carry chain, but at this size the difference is negligible.
+
+\subsection{Two Armed States Instead of One}
+The duality of the armed states against the singularity of one sole superstate is a design choice. The mode could easily have been tested inside a single ARMED state, but splitting it into two separate states, \st{ARMED\_HOME} and \st{ARMED\_AWAY}, was preferred, because the mode is then sampled once, at the moment of arming, and moving the switch afterwards changes nothing. It also makes the HOME and AWAY transitions explicit in the diagram, as the spec sheet demands. The cost is one extra state, which at this scale is negligible.
+
+\subsection{State Encoding and the Fail-Secure Decoder}\label{sec:enc}
+Each state is a codeword of the $[7,3,4]$ simplex code (MacWilliams \& Sloane, 1977, Chapter~1), listed in Table~\ref{tab:states}. Due to the fact that every pair of codewords is 4 bits apart,
+\begin{equation}
+d_H(c_i,c_j)=4\ \forall i\neq j \;\Rightarrow\; c_i\oplus e\notin\mathcal{C}\ \text{if}\ 1\le w(e)\le 3,
+\label{eq:dist}
+\end{equation}
+an error pattern of 1 to 3 bits can never turn one legal state into another, and the \sig{when others} branch catches each of the 121 illegal state words. Table~\ref{tab:enc} counts what this buys over the two encodings taught in the course, binary and one-hot (Touloupou, 2026, Lectures 19-20, slide 6), taking every legal state with every error pattern. A binary code needs only 3 flip-flops, but a single flipped bit moves it to another legal state in 18 of 21 cases. One-hot, although it catches every single-bit fault, still lets 42 of the 441 patterns through. Having 7 bits, however, is also the shortest length that can do this, since the largest code of length 6 with distance 4 has only 4 words, $A(6,4)=4$, while $A(7,4)=8$ (MacWilliams \& Sloane, 1977, Appendix~A, pp.~673-691).
+
+Against the \term{state assignment} rules of this course (Touloupou, 2026, Lectures 19-20, slide 5), the code keeps the first one, since the initial state \st{IDLE} is all zeros, and deliberately breaks the second one, since instead of changing as few state bits as possible on each transition, every transition of the MIRAGE protocol changes exactly 4. And this is the whole essence of it, due to the fact that a code whose legal states are close together is also a code where a small fault lands on a legal state. As for the 121 unused codes, the \term{minimum risk} approach of slide 6 is adopted, but the safe state is \st{ALARM}, or \st{LOCKOUT} when the lock flag is set, rather than the initial state, since sending a faulty register back to \st{IDLE} would obviously disarm the system.
+
+Two further mechanisms close the remaining doors in the MIRAGE design. First of all, the lock flag makes a fault that knocks the register out of \st{LOCKOUT} land back in \st{LOCKOUT} rather than in the \st{ALARM} state. As for the strike counter, it is cleared only in the \st{IDLE} state, in \st{DISARMED} and by \sig{rst}, never by leaving \st{ALARM}, so a possible glitch in the state register cannot hand the intruder another 3 fresh attempts to brute force the PIN. This stops brute-force attacks and leaves only a direct guess, whose probability is non-zero, but it is limited to 3 attempts in \st{ALARM} out of 10\,000 possible PINs, since each of the 4 digits is a decimal digit, so it is about 0.03 percent. An improvement is to increase the number of digits, but as the spec sheet requires, the PIN is kept at 4 digits, and since the \sig{PinChecker} takes the digit count as a generic, enlarging it only touches the top-level ports and the PIN entry block. As for the overall cost, the trade-off is 7 flip-flops instead of 3, and after implementation the whole controller takes 136 look-up tables and 10 flip-flops, a fraction of 1 percent of an Artix-7.
+
+\begin{table}[t]
+\caption{State Encodings Under Faults of One to Three Bits}
+\label{tab:enc}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}L c c c c@{}}
+\toprule
+\bfseries Encoding & \bfseries FFs & $d_{\min}$ & \bfseries 1-bit to legal & \bfseries 1 to 3 bits to legal \\
+\midrule
+Binary & 3 & 1 & 18 of 21 & 42 of 49 \\
+One-hot & 7 & 2 & 0 of 49 & 42 of 441 \\
+Simplex $[7,3,4]$ & 7 & 4 & 0 of 49 & 0 of 441 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{A Deliberate Change to the Memo}
+The initial proposal memo of 7 October 2026 ignored the PIN in \st{TRIGGERED}, but the final revised design accepts it there, because that is the purpose of an entry delay, and this is obviously covered by the scenario of the owner walking in and disarming before the siren starts. A wrong PIN in \st{TRIGGERED} is not counted as a strike, since the spec sheet of the project defines strikes as wrong attempts in the \st{ALARM} state. The only cost is that guesses during the entry delay are unlimited, which the delay of 15 real seconds, 1.5 billion ticks of the 100\,MHz clock, keeps to a handful.
+
+%----------------------------------------------------------------------
+\section{Verification}\label{sec:ver}
+
+\subsection{Testbench}
+The self-checking testbench treats the controller as a black box, and after every stimulus it decodes the observed state from the 6 outputs and compares it with the expected one. So the testbench has a biphasic construction, picked for the practicality of the cause-and-effect character of a test, since each step applies a stimulus and expects a state, and if the observed state is not what is expected, it is counted as an error and reported with its step name. A generic, \sig{SCENARIO}, selects one scenario, and its default of 0 runs all 6 in 17.7\,ms of simulated time, so the simulator has to be told to run all. Every PIN is typed as a fresh press, with \sig{keyEnter} held low for 2\,ns first, so that 2 attempts in a row can never merge into one. The wrong PINs are near misses of the stored 1967 (1968, 1977, 1067 and 2967), each 1 digit away, so a checker that compares only part of the PIN is caught directly. At the end, the bench prints the error total and stops with \texttt{TESTBENCH FAILED} unless that total is 0. The stimuli change 1\,ns after a clock edge, and the PIN 3\,ns after it, at least 7\,ns before the edge that samples them, so the bench cannot race the clock and create race conditions.
+
+\subsection{Scenarios 1 and 2}
+In Scenario~1, the normal cycle of the system is depicted. The system is armed in AWAY, the door opens, a correct PIN is entered in time and the controller returns to \st{IDLE}. Scenario~2, on the other hand, tests failed authentication. Armed in HOME, motion is first shown to be ignored, the window then triggers and the delay expires. One wrong PIN keeps the system in \st{ALARM}, and the correct PIN disarms it. Re-armed in AWAY, motion alone triggers it, and 3 wrong PINs drive it into \st{LOCKOUT}, where a correct PIN is ignored, and only \sig{masterReset} returns it to \st{IDLE}. The waveforms in Fig.~\ref{fig:wave} confirm both runs edge by edge. In (a), the state passes \st{ARMED\_AWAY} at 15\,ns, \st{TRIGGERED} at 25\,ns and \st{DISARMED} at 35\,ns, with \sig{acceptTone} high for exactly the 10\,ns of \st{DISARMED} before the \st{IDLE} state returns. In (b), the motion pulse at 25\,ns leaves \st{ARMED\_HOME} untouched, \sig{strikeCount} rises to 1 on the first wrong PIN and is cleared at $t = 75$\,ns, as the state returns to \st{IDLE}, and the 3 wrong PINs in AWAY step it to 2 and into the \st{LOCKOUT} state at 135\,ns, while \sig{lockLatch} rises on the same edge and stays high until \sig{masterReset} returns \st{IDLE} at 155\,ns.
+
+\input{fig/waves3.tex}
+
+\subsection{Scenario 3, the All-Cell Transition Tour}
+Starting with the first two scenarios, they follow the paths a user, or an agent testing the system, would take. On the other hand, the untested combinations that nobody thinks of, like an arm command during \st{LOCKOUT} or a door opening while the system is unarmed, are a classic gap of the usual tester's approach. So the MIRAGE framework proposed in the third scenario drives every one of the $9^2$ state and input cells of the specification matrix, derived from the spec sheet, in the \emph{fewest} steps possible,
+\begin{equation}
+L = |E| + D = 81 + 24 = 105,
+\label{eq:tour}
+\end{equation}
+using the Chinese Postman problem and its sub-algorithms. There are 7 states, but another two sub-states are considered as discrete states as well, depending on the strike count of the wrong PIN attempts, so its nine states split \st{ALARM} by strike count, and its nine input events are the two arm commands, a door, a window, motion, the end of the entry delay, a correct PIN, a wrong PIN and the master reset.
+
+Moving to the testing paradigm, the tour is built at elaboration time, where the states are abstracted as nodes and every inbound or outbound arrow as an edge, and the in-degree and out-degree of every node are balanced with shortest-path detours, each one found by an explicit sub-algorithm. The whole superimposed algorithm is the Chinese Postman problem, described in the 1960s by Kwan (1960/1962), in its directed form (Edmonds \& Johnson, 1973), since an FSM is a directed graph, and then an Euler circuit is extracted with the algorithm of Hierholzer (1873). It is important to understand that the two algorithms are not original here. They were modified in order to be adapted inside the testing paradigm of the VHDL testbench, running on the specification matrix at elaboration time, with a locally optimal pairing, governed by a greedy rule, in place of the minimum-cost matching of Edmonds and Johnson. However, as with many algorithms in greedy territory, this is not optimal in general for all problem inputs, so an independent minimum-cost matching was used to confirm that no shorter tour exists, against the 387 steps when every cell is reached from a clean reset.
+
+\subsection{Scenario 4, Faults and Edge Cases}
+The first three scenarios \emph{never} touch the induced fault mask, which was introduced in the overall set of VHDL entities to test the behaviour of the FSM under a fault attack by an intruder. They never press two inputs in the same clock, and they never move the mode switch after arming, and Scenario~4 is there to execute all of this. First, the attack starts with a one-bit fault in the \st{IDLE} state, which has to show the outputs of \st{ALARM} and, no matter what, stay in \st{ALARM}, showcasing the true power of the simplex encoding and why it was chosen. It works like a Gray code turned inside out, since a Gray code keeps successive codes 1 bit apart, while the simplex code keeps every pair of codes 4 bits apart. After two wrong PINs, a three-bit fault, the largest the code guarantees to catch, arrives on the same edge as the third wrong PIN, which is exactly the case that broke the first version of the lock flag during the initial tests (Section~\ref{sec:fi}), and the controller has to reach \st{LOCKOUT}. A two-bit fault in \st{LOCKOUT} has to leave it there, a correct PIN has to be ignored and only a reset may clear it, here \sig{rst}. Last but not least, the system is armed in AWAY and the switch is moved to HOME, and motion \emph{must} still trigger it normally, and when the end of the delay arrives together with the correct PIN, the PIN has to win. In Fig.~\ref{fig:wave}(d), the one-bit fault turns \st{IDLE} into the illegal word 0000001 at 15\,ns, which already sounds the siren, and \st{ALARM} follows at 25\,ns. At 55\,ns, the third wrong PIN and the mask 0000111 land on 1011101, while \sig{lockLatch} rises on that same clock edge, so \st{LOCKOUT} follows at 65\,ns. At $t = 75$\,ns, the two-bit fault 0110000 ($d \geq 4 - 2 = 2 > 0$) lands \st{LOCKOUT} on 1101010, and \sig{lockoutLamp} drops for a single clock only, so there is a short visible gap in the trace of the simulation waveform, depicted in Fig.~\ref{fig:wave}(d), on the signal conveyed to the lockout lamp, which is the output that the output logic of the \sig{AlarmController} drives, and on the board that output goes to LED4. That gap cannot be exploited, because during that clock the siren stays on, the lock flag is already set and the decoder sends the illegal word to \st{LOCKOUT} whatever the inputs are, so no PIN can disarm it.
+
+\subsection{Scenarios 5 and 6, Every Input Vector and Every Fault}
+The tour presses one input per clock, so the priority between inputs that arrive together is only sampled by Scenario~4. That is where Scenario~5 comes into play, and that is why it was introduced, to remove that gap with an explicit brute force. From each of the nine model states, it applies all $2^7$ possible combinations of the seven switches together with no PIN, the correct PIN or a wrong one, $9 \times 384 = 3456$ vectors, and compares the result with a reference function written from Table~\ref{tab:trans}. When the expected state is \st{ALARM}, it also types wrong PINs until the \st{LOCKOUT} state, so that the hidden strike count is checked through the effect of its behaviour. Scenario~6 then repeats all the 3456 cases with each of the 63 induced fault masks of one to three bits on the same edge, $217\,728$ cases, of which vector 0 without a PIN is the fault in a quiet state. Each case must show the outputs of \st{ALARM} while the state register holds the illegal word, and one edge later it must be in \st{LOCKOUT} if the specification was heading there, and in \st{ALARM} otherwise, with the strike count untouched. All of them pass successfully according to the testbench, and the screenshots are in the archive, but at 3456 and 217\,728 cases the evidence is the console verdict, not the waveform trace.
+
+\subsection{Mutation Analysis}
+The value of each scenario was measured by intentionally planting 13 bugs in copies of the controller and the PIN checker, as depicted in Table~\ref{tab:mut}. The first scenario catches none of them, while Scenario~2 catches 3. The third scenario catches 7 bugs, Scenario~4 catches 8, Scenario~5 catches 9 and Scenario~6 catches 7. So every bug is caught successfully by at least 2 scenarios, and Scenarios 5 and 6 between them catch all 13.
+
+\begin{table}[t]
+\caption{Failed Checks per Planted Bug, With the First Failing Tour Step (Counted From 0)}
+\label{tab:mut}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}L c c c c c c@{}}
+\toprule
+\bfseries Planted bug & \bfseries S1 & \bfseries S2 & \bfseries S3 (step) & \bfseries S4 & \bfseries S5 & \bfseries S6 \\
+\midrule
+Door in IDLE starts the delay & 0 & 0 & 5 (98) & 0 & 96 & 0 \\
+Arm command escapes LOCKOUT & 0 & 0 & 8 (52) & 0 & 96 & 0 \\
+Master reset silences ALARM & 0 & 0 & 14 (46) & 0 & 320 & 0 \\
+Wrong PIN in TRIGGERED gives ALARM & 0 & 0 & 2 (94) & 0 & 64 & 0 \\
+ARMED\_HOME reacts to motion & 0 & 1 & 7 (70) & 0 & 48 & 0 \\
+Checker accepts any nonzero PIN & 0 & 6 & 29 (21) & 5 & 1504 & all \\
+Checker compares the last digit only & 0 & 4 & 23 (33) & 4 & 1408 & all \\
+Illegal word goes to IDLE & 0 & 0 & 0 & 6 & 0 & 197\,568 \\
+Illegal word silences the siren & 0 & 0 & 0 & 1 & 0 & all \\
+Lock flag never set & 0 & 0 & 0 & 3 & 0 & 20\,160 \\
+Lock flag one clock late (first design) & 0 & 0 & 0 & 3 & 0 & 8\,064 \\
+End of delay beats the PIN & 0 & 0 & 0 & 2 & 64 & 0 \\
+rst ignored in LOCKOUT & 0 & 0 & 0 & 5 & 864 & 131\,039 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\caption{Verification Results}
+\label{tab:res}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}L l c@{}}
+\toprule
+\bfseries Check & \bfseries Outcome & \bfseries Err. \\
+\midrule
+Scenario 1, normal cycle & passed, 46\,ns & 0 \\
+Scenario 2, lockout and reset & passed, 156\,ns & 0 \\
+Scenario 3, \res{105 steps}, 81 cells & passed, 1056\,ns & 0 \\
+Scenario 4, faults and edge cases & passed, 146\,ns & 0 \\
+Scenario 5, 3456 input vectors & passed, 180\,\textmu s & 0 \\
+Scenario 6, 217\,728 faults & passed, 17.5\,ms & 0 \\
+All six in one run & passed, 17.7\,ms & 0 \\
+Scenario 6 with the first lock flag & 209\,664 secure & 8\,064 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Fault Injection}\label{sec:fi}
+The fault injection was first run from a separate bench on the controller alone, where \sig{pinAccepted} and \sig{pinRejected} can be driven independently, $9 \times 512 \times 63 = 290\,304$ cases, and it was this fault injection that found a flaw. More specifically, when the third wrong PIN and a fault arrive together, the register lands on an illegal word while \sig{lockLatch} is still clear, because the latch was written from \sig{currentState} and so lagged the register by one clock. The decoder then chooses \st{ALARM}, where a correct PIN is accepted, and the fault has bought a fourth attempt, giving an attacker the possibility of a brute-force attack. Writing the latch from \sig{nextState} sets it on the very edge that enters \st{LOCKOUT}, after which none of the cases is insecure. That fault injection now lives in the submitted testbench as Scenario~6, which reports \res{0 insecure cases} on the final design, and when the first, flawed lock flag is put back on purpose, it reports \res{8\,064 insecure cases} (Table~\ref{tab:res}), which proves that Scenario~6 really detects this flaw.
+
+\subsection{Limitations}
+As for the limitations, only a 4-bit pattern equal to one of the 7 nonzero codewords can carry one legal state onto another, which is the limit of a distance-4 code, and the attack button on the board is therefore restricted to 3 bits. The strike counter and the lock flag are plain registers outside the code. An upset into the counter's unused fourth value is harmless, since \st{LOCKOUT} is entered at 2 or more strikes, but a single upset that turns 2 strikes into none would hand back 3 attempts, and protecting these registers in the same way is left for future work. Finally, the matrix of Scenario~3 and the reference function of Scenario~5 were both written from the same reading of the spec sheet, so a misreading they share would pass every scenario, which is why the matrix was checked against the spec of the project line by line, and it adheres to it.
+
+
+%----------------------------------------------------------------------
+\section{Hardware Validation}
+
+Although the spec sheet of the project requires simulation only, the \sig{AlarmController} entity, with a masked PIN checker and a PIN entry block in front of it, was run on a Digilent Nexys A7-100T (Digilent, 2018), with switches as sensors and the state spelled out on the 7-segment display, as far as its seven segments allow. The sensor switches and the buttons pass through two-flip-flop synchronizers (Harris \& Harris, 2013, p.~152), and the buttons are debounced as well. An attack button then drives the fault mask from an LFSR, a linear feedback shift register, whose feedback is mixed with three ring oscillators and the on-chip temperature sensor (AMD, 2022), so that the fail-secure behaviour can be shown live. The same random word also masks the two inputs of the PIN comparator. Finally, the design meets timing at 100\,MHz with a worst negative slack of $+0.458$\,ns and a worst hold slack of $+0.122$\,ns, and draws 0.114\,W. Two weaknesses matter only on the board. \st{DISARMED} lasts one clock, so the \sig{acceptTone} lamp is lit for 10\,ns and wants a pulse stretcher, and CPU RESET drives \sig{rst} without a synchronizer, and since \sig{rst} also clears \st{LOCKOUT}, it belongs behind a key in a real installation.
+
+
+
+%----------------------------------------------------------------------
+\section{Division of Work}
+
+We, Stefanos and Loukas, worked on every part of the project together, from the state machine to the testbench and the board of this project, so we worked together on the whole project and in all of its aspects. As future work, we are now working on an AI model, where Stefanos is making the model and Loukas is doing the evaluation of the model, and we are also looking at protecting the state registers further, starting with the strike counter and the lock flag.
+
+%----------------------------------------------------------------------
+\vspace{-1mm}\section*{References}
+{\scriptsize\setlength{\parindent}{-1.5em}\setlength{\leftskip}{1.5em}\setlength{\parskip}{0pt}
+AMD. (2022). \textit{7 Series FPGAs and Zynq-7000 SoC XADC dual 12-bit 1 MSPS analog-to-digital converter user guide} (UG480, Version 1.11).\par
+Digilent. (2018). \textit{Nexys A7 reference manual}.\par
+Edmonds, J., \& Johnson, E. L. (1973). Matching, Euler tours and the Chinese postman. \textit{Mathematical Programming, 5}(1), 88-124. \url{https://doi.org/10.1007/BF01580113}\par
+Harris, D. M., \& Harris, S. L. (2013). \textit{Digital design and computer architecture} (2nd ed.). Morgan Kaufmann.\par
+Hierholzer, C. (1873). Ueber die M\"oglichkeit, einen Linienzug ohne Wiederholung und ohne Unterbrechung zu umfahren [On tracing a line without repetition or interruption]. \textit{Mathematische Annalen, 6}, 30-32.\par
+Kwan, M.-K. (1962). Graphic programming using odd or even points. \textit{Chinese Mathematics, 1}, 273-277. (Original work published 1960)\par
+MacWilliams, F. J., \& Sloane, N. J. A. (1977). \textit{The theory of error-correcting codes}. North-Holland.\par
+Touloupou, M. (2026). \textit{CSEN 203 Digital systems design} [Lecture slides]. AUB Mediterraneo.\par
+}
+\ifnum\bookletmode=1\par\vspace{0.5mm}\noindent\hfill{\scriptsize\tracked{30}{END OF REPORT}}\hfill\null\par\fi
+
+
+%======================================================================
+%   FOLD-OUT STATE DIAGRAM
+%======================================================================
+\onecolumn
+\newgeometry{margin=9mm}
+\thispagestyle{bare}
+\begin{figure}[p]
+\centering
+\rotatebox{90}{\begin{minipage}{\textheight}
+\centering
+\includegraphics[width=\linewidth, height=0.9\textwidth, keepaspectratio]{state_diagram.pdf}
+\caption{Fold-out. The complete state diagram of the MIRAGE controller (Moore). Every edge is labelled with its condition and every state with its outputs.}
+\label{fig:fsm}
+\end{minipage}}
+\end{figure}
+\restoregeometry
+
+\ifnum\bookletmode=1
+\input{fig/appendix.tex}
+\fi
+\ifnum\bookletmode=1
+\clearpage\onecolumn
+\section*{Appendix C: The Board Running MIRAGE}
+{\small The photos below were taken on the Nexys A7-100T running the submitted controller inside the board blocks kept in the GitHub repository (PIN entry, debouncers, display), walking the normal cycle, the lockout and the fault attack.}\par\vspace{6mm}
+\noindent \begin{minipage}[t]{0.235\textwidth}\centering\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio]{fig/hw/1_idle_crop.jpg}\\[1mm]{\footnotesize (a) IDLE after reset, display IdLE.}\end{minipage}\hfill\begin{minipage}[t]{0.235\textwidth}\centering\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio]{fig/hw/2_armed_crop.jpg}\\[1mm]{\footnotesize (b) Armed in AWAY, display Arnd, LED0 on.}\end{minipage}\hfill\begin{minipage}[t]{0.235\textwidth}\centering\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio]{fig/hw/3_trig_crop.jpg}\\[1mm]{\footnotesize (c) Door opened, display trIG, entry chime on LED1.}\end{minipage}\hfill\begin{minipage}[t]{0.235\textwidth}\centering\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio]{fig/hw/4_alarm_crop.jpg}\\[1mm]{\footnotesize (d) Delay over, display ALAr, siren on LED2.}\end{minipage}\par\vspace{8mm}
+\noindent\hspace*{0.1275\textwidth}\begin{minipage}[t]{0.235\textwidth}\centering\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio]{fig/hw/5_lockout_crop.jpg}\\[1mm]{\footnotesize (e) Third wrong PIN, display CALL LOC, LED4 on.}\end{minipage}\hfill\begin{minipage}[t]{0.235\textwidth}\centering\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio]{fig/hw/6_attack_crop.jpg}\\[1mm]{\footnotesize (f) Attack button while armed, no sensor touched, straight to ALAr.}\end{minipage}\hfill\begin{minipage}[t]{0.235\textwidth}\centering\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio]{fig/hw/7_disarmed_crop.jpg}\\[1mm]{\footnotesize (g) Correct PIN 1967 in TRIGGERED, back to IdLE.}\end{minipage}\hspace*{0.1275\textwidth}\par
+\vspace{10mm}
+\begin{center}
+{\small\textbf{Table C1.} Controls and indicators of MIRAGE on the Nexys A7-100T}\par\vspace{2mm}
+\renewcommand{\arraystretch}{1.4}\small
+\begin{tabular}{@{}l l @{\hspace{14mm}} l l@{}}
+\toprule
+\textbf{Control} & \textbf{Function} & \textbf{Indicator} & \textbf{Meaning}\\
+\midrule
+SW3 to SW0 & PIN digit in binary & LED0 & \sig{armedLamp}\\
+BTNC & enter one digit, the fourth submits the PIN & LED1 & \sig{entryChime}\\
+SW4 & door sensor & LED2 & \sig{sirenDrive}\\
+SW5 & window sensor & LED3 & \sig{acceptTone}\\
+SW6 & motion sensor & LED4 & \sig{lockoutLamp}\\
+SW7 & mode, up for HOME & LED5 & \sig{homeLamp}\\
+BTNU & arm & display & IdLE, Arnd, trIG, ALAr, CALL LOC\\
+BTND & \sig{masterReset}, only in \st{LOCKOUT} & & \\
+BTNL & attack, a 1-clock fault on the register & & \\
+CPU RESET & \sig{rst} & & \\
+\bottomrule
+\end{tabular}\par\vspace{3mm}
+\parbox{0.86\textwidth}{\footnotesize The PIN is 1967, and the keypad is read only in \st{TRIGGERED} and \st{ALARM}. The attack fault lasts a single clock, so the illegal word itself is never visible, only the jump to \st{ALARM} that follows it in (f).}
+\end{center}
+\fi
+
+%======================================================================
+%   BACK COVER
+%======================================================================
+\ifnum\bookletmode=1
+\clearpage
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \node[inner sep=0pt] at (current page.center)
+    {\includegraphics[width=\paperwidth, height=\paperheight]{art/cover_back.png}};
+  \node[anchor=north, align=left, text=white!80!black]
+    at ($(current page.north)+(0,-158mm)$)
+    {\begin{tabular}{@{}l@{\hspace{5mm}}l@{}}
+      \displaythin\fontsize{15}{19}\selectfont M & \interlight\fontsize{8.6}{19}\selectfont\color{white!62!black} Matrix of every state and input\\
+      \displaythin\fontsize{15}{19}\selectfont I & \interlight\fontsize{8.6}{19}\selectfont\color{white!62!black} Injected faults\\
+      \displaythin\fontsize{15}{19}\selectfont R & \interlight\fontsize{8.6}{19}\selectfont\color{white!62!black} Runtime guards on illegal states\\
+      \displaythin\fontsize{15}{19}\selectfont A & \interlight\fontsize{8.6}{19}\selectfont\color{white!62!black} All-cell transition tour\\
+      \displaythin\fontsize{15}{19}\selectfont G & \interlight\fontsize{8.6}{19}\selectfont\color{white!62!black} Guaranteed fail-secure\\
+      \displaythin\fontsize{15}{19}\selectfont E & \interlight\fontsize{8.6}{19}\selectfont\color{white!62!black} Encoded states, four bits apart
+     \end{tabular}};
+  \node[anchor=south, align=center, text=white!50!black]
+    at ($(current page.south)+(0,17mm)$)
+    {{\interlight\fontsize{8.4}{11}\selectfont\color{white!70!black}github.com/dlukel/projectMIRAGE}\\[3mm]
+     {\interlight\fontsize{7}{9}\selectfont Set in TeX Gyre Termes and Inter with XeLaTeX. Built for the Digilent Nexys A7-100T.}};
+\end{tikzpicture}
+\null
+\fi
+
+\end{document}

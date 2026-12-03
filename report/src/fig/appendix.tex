@@ -1,0 +1,143 @@
+\clearpage\onecolumn
+\section*{Appendix A: The FSM Analysis in the Lecture Format}
+{\small Following the clocked synchronous design procedure of the course (Touloupou, 2026, Lectures 17-18, slides 22 to 28), Table A1 is the state and output table of the Moore machine with the assigned codes $Q_6\dots Q_0$, and Table A2 is the assigned transition table. With D flip-flops it is also the \term{excitation table}, since $D = Q^{*}$. In Table A2 a code that changes the state or the strike count is printed in \textbf{bold}, a held code in normal weight.}\par\vspace{5mm}
+\begin{center}
+{\small\textbf{Table A1.} State and output table (Moore, outputs belong to the states)}\par\vspace{2mm}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l c c c c c c c@{}}
+\toprule
+\textbf{State} & \textbf{Code $Q_6\dots Q_0$} & \texttt{armedLamp} & \texttt{homeLamp} & \texttt{entryChime} & \texttt{sirenDrive} & \texttt{acceptTone} & \texttt{lockoutLamp}\\
+\midrule
+\textsc{\lowercase{IDLE}} & \texttt{0000000} & 0&0&0&0&0&0 \\
+\textsc{\lowercase{ARMED\_HOME}} & \texttt{0001111} & 1&1&0&0&0&0 \\
+\textsc{\lowercase{ARMED\_AWAY}} & \texttt{1100110} & 1&0&0&0&0&0 \\
+\textsc{\lowercase{TRIGGERED}} & \texttt{0110011} & 1&0&1&0&0&0 \\
+\textsc{\lowercase{ALARM}} & \texttt{0111100} & 1&0&0&1&0&0 \\
+\textsc{\lowercase{DISARMED}} & \texttt{1010101} & 0&0&0&0&1&0 \\
+\textsc{\lowercase{LOCKOUT}} & \texttt{1011010} & 1&0&0&1&0&1 \\
+\midrule
+\textit{any of the 121 illegal words} & \textit{other} & 1&0&0&1&0&0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{8mm}
+\begin{center}
+{\small\textbf{Table A2.} Assigned transition table, which is the excitation table for D flip-flops: next code $Q^{*}_6\dots Q^{*}_0$ for every present state and input event}\par\vspace{2mm}
+\renewcommand{\arraystretch}{1.55}\setlength{\tabcolsep}{4pt}\small
+\begin{tabular}{@{}l c c c c c c c c c c@{}}
+\toprule
+\textbf{Present state} & \textbf{Code} & \textbf{Arm H} & \textbf{Arm A} & \textbf{Door} & \textbf{Window} & \textbf{Motion} & \textbf{Delay} & \textbf{PIN ok} & \textbf{PIN bad} & \textbf{MRst}\\
+\midrule
+\textsc{\lowercase{IDLE}} & 0000000 & \textbf{0001111} & \textbf{1100110} & 0000000 & 0000000 & 0000000 & 0000000 & 0000000 & 0000000 & 0000000 \\
+\textsc{\lowercase{ARMED\_HOME}} & 0001111 & 0001111 & 0001111 & \textbf{0110011} & \textbf{0110011} & 0001111 & 0001111 & 0001111 & 0001111 & 0001111 \\
+\textsc{\lowercase{ARMED\_AWAY}} & 1100110 & 1100110 & 1100110 & \textbf{0110011} & \textbf{0110011} & \textbf{0110011} & 1100110 & 1100110 & 1100110 & 1100110 \\
+\textsc{\lowercase{TRIGGERED}} & 0110011 & 0110011 & 0110011 & 0110011 & 0110011 & 0110011 & \textbf{0111100} & \textbf{1010101} & 0110011 & 0110011 \\
+\textsc{\lowercase{ALARM, 0 strikes}} & 0111100 & 0111100 & 0111100 & 0111100 & 0111100 & 0111100 & 0111100 & \textbf{1010101} & \textbf{0111100} & 0111100 \\
+\textsc{\lowercase{ALARM, 1 strike}} & 0111100 & 0111100 & 0111100 & 0111100 & 0111100 & 0111100 & 0111100 & \textbf{1010101} & \textbf{0111100} & 0111100 \\
+\textsc{\lowercase{ALARM, 2 strikes}} & 0111100 & 0111100 & 0111100 & 0111100 & 0111100 & 0111100 & 0111100 & \textbf{1010101} & \textbf{1011010} & 0111100 \\
+\textsc{\lowercase{DISARMED}} & 1010101 & \textbf{0000000} & \textbf{0000000} & \textbf{0000000} & \textbf{0000000} & \textbf{0000000} & \textbf{0000000} & \textbf{0000000} & \textbf{0000000} & \textbf{0000000} \\
+\textsc{\lowercase{LOCKOUT}} & 1011010 & 1011010 & 1011010 & 1011010 & 1011010 & 1011010 & 1011010 & 1011010 & 1011010 & \textbf{0000000} \\
+\bottomrule
+\end{tabular}\par\vspace{2mm}
+\parbox{0.92\textwidth}{\footnotesize The three \textsc{alarm} rows share the code \texttt{0111100}. What separates them is the 2-bit strike counter, whose own excitation equations are the Karnaugh maps of Fig.~\ref{fig:kmap}. A wrong PIN steps the count from 0 to 1 and from 1 to 2, and with 2 strikes it leads to \textsc{lockout}. Every one of the 121 unused codes goes to \textsc{alarm}, or to \textsc{lockout} when the lock flag is set, which is the \term{minimum risk} choice of Lectures 19-20, slide 6.}
+\end{center}
+
+\vspace{9mm}
+\noindent{\small\textbf{Excitation of the strike counter and the siren output}}\par\vspace{4mm}
+\noindent\begin{minipage}[t]{0.30\textwidth}\centering
+{\small\textbf{Table A3.} Strike counter, $R = 0$}\par\vspace{2mm}
+\renewcommand{\arraystretch}{1.35}\small
+\begin{tabular}{@{}c c c c@{}}
+\toprule
+$Q_1Q_0$ & strikes & $I = 0$ & $I = 1$\\
+\midrule
+00 & 0 & 00 & \textbf{01}\\
+01 & 1 & 01 & \textbf{10}\\
+10 & 2 & 10 & 10\\
+11 & none & d & d\\
+\bottomrule
+\end{tabular}\par\vspace{2mm}
+\parbox{0.95\linewidth}{\footnotesize $I$ is a wrong PIN in \textsc{alarm} and $R$ clears the count. Code 11 never occurs, so it is unused and marked d.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.36\textwidth}\centering
+{\small\textbf{K-maps} (Lectures 17-18, slide 28)}\par\vspace{2mm}
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.3}\small
+\begin{tabular}{c|c|c|}
+\multicolumn{1}{c}{$Q_1Q_0\backslash I$} & \multicolumn{1}{c}{\;0\;} & \multicolumn{1}{c}{\;1\;}\\\cline{2-3}
+00 & 0 & 0\\\cline{2-3}
+01 & 0 & \textbf{1}\\\cline{2-3}
+11 & d & d\\\cline{2-3}
+10 & \textbf{1} & \textbf{1}\\\cline{2-3}
+\multicolumn{3}{c}{\rule{0pt}{3ex}$D_1 = Q_1^{*}$}
+\end{tabular}\hspace{5mm}\begin{tabular}{c|c|c|}
+\multicolumn{1}{c}{$Q_1Q_0\backslash I$} & \multicolumn{1}{c}{\;0\;} & \multicolumn{1}{c}{\;1\;}\\\cline{2-3}
+00 & 0 & \textbf{1}\\\cline{2-3}
+01 & \textbf{1} & 0\\\cline{2-3}
+11 & d & d\\\cline{2-3}
+10 & 0 & 0\\\cline{2-3}
+\multicolumn{3}{c}{\rule{0pt}{3ex}$D_0 = Q_0^{*}$}
+\end{tabular}\par\vspace{3mm}
+$D_1 = R'(Q_1 + Q_0 I)$\par\vspace{1mm}
+$D_0 = R'(Q_1'Q_0'I + Q_0 I')$
+\end{minipage}\hfill
+\begin{minipage}[t]{0.30\textwidth}\centering
+{\small\textbf{Table A4.} Siren on the 128 words}\par\vspace{2mm}
+\renewcommand{\arraystretch}{1.35}\small
+\begin{tabular}{@{}l c c@{}}
+\toprule
+Words & \term{min. cost} & \term{min. risk}\\
+\midrule
+5 quiet states & 0 & 0\\
+\textsc{alarm}, \textsc{lockout} & 1 & 1\\
+30 illegal, $s_3 s_0 = 10$ & 1 & 1\\
+91 other illegal & \textbf{0} & 1\\
+\midrule
+Equation & $s_3 s_0'$ & 0 on 5 words\\
+\bottomrule
+\end{tabular}\par\vspace{2mm}
+\parbox{0.95\linewidth}{\footnotesize With \term{minimum cost} most illegal words would silence the siren. With \term{minimum risk} the siren is off only in the 5 quiet states.}
+\end{minipage}
+\clearpage
+\section*{Appendix B: Simulation and Implementation Evidence}
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/console-crop.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B1.} Vivado simulator console after one run of all six scenarios (\texttt{SCENARIO = 0}, 17.7\,ms simulated). Scenario 3 covers all 81 cells, Scenario 5 finds no wrong vector, Scenario 6 no insecure fault, and the bench ends with \texttt{TOTAL ERRORS: 0} and \texttt{TESTBENCH PASSED}.}\end{center}\vspace{3mm}
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/crop/timing.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B2.} Timing summary after implementation at 100\,MHz, worst negative slack $+0.458$\,ns and worst hold slack $+0.122$\,ns, every constraint met.}\end{center}\vspace{3mm}
+
+\vspace{4mm}
+\begin{center}
+{\small\textbf{Table B1.} The six scenarios of the testbench, Scenario 0 that runs them all, and the 13 planted bugs (mutants) each one catches}\par\vspace{2mm}
+\renewcommand{\arraystretch}{1.4}\small
+\begin{tabular}{@{}c l r c@{}}
+\toprule
+\textbf{Scenario} & \textbf{What it drives} & \textbf{Size} & \textbf{Mutants caught}\\
+\midrule
+0 & all six scenarios back to back, one error counter & 17.7\,ms simulated & all 13\\
+1 & the normal cycle: arm in AWAY, door, correct PIN during the entry delay & 1 cycle & 0\\
+2 & failed authentication: a wrong PIN, then three to \st{LOCKOUT}, master reset & 2 cycles & 3\\
+3 & Chinese Postman tour of every state and event cell & 81 cells, 105 steps & 7\\
+4 & fault attacks of 1 to 3 bits and same-edge corner cases & 3 faults, 2 cases & 8\\
+5 & brute force of every input vector in every state & 3456 vectors & 9\\
+6 & every vector of Scenario 5 under every fault mask & \res{217\,728 faults} & 7\\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/crop/utilization.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B3.} Utilisation per block after implementation. The controller (\texttt{controllerU}) takes 136 LUTs and 10 flip-flops, the whole board design 271 LUTs and 258 flip-flops of the XC7A100T.}\end{center}\vspace{3mm}
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/crop/power.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B4.} Power report, 0.114\,W in total, of which 0.097\,W is device static power.}\end{center}\vspace{3mm}
+\clearpage
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/10-rtl-schematic-boardtop.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B5.} RTL schematic of \texttt{BoardTop}, the controller with its board blocks around it.}\end{center}\vspace{3mm}
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/13-device-floorplan-placed-logic.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B6.} Device floorplan with the placed logic of MIRAGE on the Artix-7.}\end{center}\vspace{3mm}
+\clearpage
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/scenario_1.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B7.} Scenario 1, the normal cycle, at full size: armed in AWAY at 15\,ns, \textsc{triggered} at 25\,ns, \textsc{disarmed} at 35\,ns, \textsc{idle} at 45\,ns.}\end{center}\vspace{3mm}
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/scenario_2.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B8.} Scenario 2, failed authentication, at full size: one wrong PIN, disarm, re-arm, three wrong PINs into \textsc{lockout} at 135\,ns, master reset at 155\,ns.}\end{center}\vspace{3mm}
+\clearpage
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/scenario_4.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B9.} Scenario 4, faults and edge cases, at full size: the one-bit fault at 15\,ns, the three-bit fault with the third wrong PIN at 55\,ns, the two-bit fault in \textsc{lockout} at 75\,ns.}\end{center}\vspace{3mm}
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/crop/04-postman-tour-steps-0-21.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B10.} Scenario 3, the Chinese Postman tour, steps 0 to 21.}\end{center}\vspace{3mm}
+\clearpage
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/crop/05-postman-tour-steps-19-42.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B11.} Scenario 3, steps 19 to 42.}\end{center}\vspace{3mm}
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/crop/06-postman-tour-steps-40-62.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B12.} Scenario 3, steps 40 to 62.}\end{center}\vspace{3mm}
+\clearpage
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/07-postman-tour-steps-55-78.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B13.} Scenario 3, steps 55 to 78.}\end{center}\vspace{3mm}
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/08-postman-tour-steps-76-99.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B14.} Scenario 3, steps 76 to 99.}\end{center}\vspace{3mm}
+\clearpage
+\begin{center}\includegraphics[width=0.98\textwidth,height=0.40\textheight,keepaspectratio]{fig/09-postman-tour-steps-84-104.png}\\[1.5mm]\parbox{0.92\textwidth}{\small\centering \textbf{B15.} Scenario 3, steps 84 to 104, the end of the tour.}\end{center}\vspace{3mm}
+\clearpage

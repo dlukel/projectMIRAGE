@@ -1,0 +1,25 @@
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.492\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig/scenario_1.png}\\[1mm]
+{\footnotesize (a) Scenario 1, normal cycle, 0 to 46\,ns.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.492\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig/scenario_2.png}\\[1mm]
+{\footnotesize (b) Scenario 2, wrong PINs, LOCKOUT and master reset, 0 to 156\,ns.}
+\end{minipage}\\[2.5mm]
+\begin{minipage}[t]{0.492\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig/scenario_3.png}\\[1mm]
+{\footnotesize (c) Scenario 3, the 105-step tour, 0 to 1056\,ns. Only states lasting 40\,ns or more are named.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.492\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig/scenario_4.png}\\[1mm]
+{\footnotesize (d) Scenario 4, faults and edge cases, 0 to 146\,ns.}
+\end{minipage}
+\caption{The four scenarios in the Vivado simulator, each run on its own. The band above the waves names the state between consecutive markers, read from \sig{currentState}, and \sig{errorCount} stays at zero in every run.}
+\label{fig:wave}
+\end{figure*}

@@ -1,0 +1,56 @@
+\documentclass{article}
+\usepackage[a4paper, landscape, margin=12mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Inter}[UprightFont=*-Regular, BoldFont=*-SemiBold, ItalicFont=*-Italic, Extension=.otf, Path=/usr/share/fonts/opentype/inter/, Numbers=Lining]
+\newfontfamily\interlight{Inter-Light}[Extension=.otf, Path=/usr/share/fonts/opentype/inter/]
+\newfontfamily\displaythin{InterDisplay-Thin}[Extension=.otf, Path=/usr/share/fonts/opentype/inter/]
+\setmonofont{Latin Modern Mono}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{tikz, xcolor}
+\usetikzlibrary{arrows.meta, calc, positioning}
+\pagestyle{empty}
+\newcommand{\tracked}[2]{{\addfontfeature{LetterSpace=#1}#2}}
+\newcommand{\st}[1]{{\addfontfeature{LetterSpace=8}\fontsize{9.5}{11}\selectfont\bfseries #1}}
+\newcommand{\sg}[1]{\texttt{#1}}
+\begin{document}
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, >={Latex[length=2.6mm, width=1.8mm]},
+  st/.style={draw=black, line width=0.9pt, rounded corners=4pt, align=center, inner xsep=5pt, inner ysep=4pt, minimum width=34mm, minimum height=19mm, fill=white},
+  code/.style={font=\ttfamily\fontsize{9}{10}\selectfont, text=black!55},
+  out/.style={font=\interlight\fontsize{7.6}{9}\selectfont},
+  lb/.style={font=\fontsize{8.6}{10.2}\selectfont, fill=white, inner sep=1.5pt, align=center},
+  every path/.style={line width=0.7pt}]
+
+  \node[st] (I) at (0,0)      {\st{IDLE}\\[1mm]{\ttfamily\fontsize{9}{10}\selectfont\color{black!55}0000000}\\[1mm]{\interlight\fontsize{7.6}{9}\selectfont all outputs 0}};
+  \node[st] (H) at (5.3,4.4)  {\st{ARMED\_HOME}\\[1mm]{\ttfamily\fontsize{9}{10}\selectfont\color{black!55}0001111}\\[1mm]{\interlight\fontsize{7.6}{9}\selectfont armedLamp, homeLamp}};
+  \node[st] (A) at (5.3,-4.4) {\st{ARMED\_AWAY}\\[1mm]{\ttfamily\fontsize{9}{10}\selectfont\color{black!55}1100110}\\[1mm]{\interlight\fontsize{7.6}{9}\selectfont armedLamp}};
+  \node[st] (T) at (10.6,0)   {\st{TRIGGERED}\\[1mm]{\ttfamily\fontsize{9}{10}\selectfont\color{black!55}0110011}\\[1mm]{\interlight\fontsize{7.6}{9}\selectfont armedLamp, entryChime}};
+  \node[st] (L) at (15.9,0)   {\st{ALARM}\\[1mm]{\ttfamily\fontsize{9}{10}\selectfont\color{black!55}0111100}\\[1mm]{\interlight\fontsize{7.6}{9}\selectfont armedLamp, sirenDrive}};
+  \node[st] (K) at (21.2,0)   {\st{LOCKOUT}\\[1mm]{\ttfamily\fontsize{9}{10}\selectfont\color{black!55}1011010}\\[1mm]{\interlight\fontsize{7.6}{9}\selectfont armedLamp, sirenDrive,}\\{\interlight\fontsize{7.6}{9}\selectfont lockoutLamp}};
+  \node[st] (D) at (13.25,-5.4) {\st{DISARMED}\\[1mm]{\ttfamily\fontsize{9}{10}\selectfont\color{black!55}1010101}\\[1mm]{\interlight\fontsize{7.6}{9}\selectfont acceptTone}};
+  \node[st, dashed] (X) at (21.2,-5.4) {\st{121 ILLEGAL WORDS}\\[1mm]{\ttfamily\fontsize{9}{10}\selectfont\color{black!55}any other code}\\[1mm]{\interlight\fontsize{7.6}{9}\selectfont armedLamp, sirenDrive}};
+
+  % reset entry
+  \draw[<-] (I.west) -- ++(-1.3,0) node[left, lb] {\sg{rst}};
+
+  \draw[->] (I.north east) -- node[lb, sloped, above] {\sg{armRequest} $\wedge$ \sg{homeMode}} (H.west);
+  \draw[->] (I.south east) -- node[lb, sloped, below] {\sg{armRequest} $\wedge$ $\neg$\sg{homeMode}} (A.west);
+  \draw[->] (H.east) -- node[lb, sloped, above] {\sg{doorContact} $\vee$ \sg{windowContact}} (T.north west);
+  \draw[->] (A.east) -- node[lb, sloped, below] {\sg{doorContact} $\vee$ \sg{windowContact}\\$\vee$ \sg{pirMotion}} (T.south west);
+  \draw[->] (T.east) -- node[lb, above] {\sg{entryDelayDone}} (L.west);
+  \draw[->] (T.south) |- node[lb, pos=0.25, left] {\sg{pinAccepted}} (D.west);
+  \draw[->] (L.south) |- node[lb, pos=0.25, right] {\sg{pinAccepted}} (D.east);
+  \draw[->] (L.east) -- node[lb, above] {\sg{pinRejected}\\$\wedge$ strikes $=2$} (K.west);
+  \draw[->] (L.north west) to[out=120, in=60, looseness=3.2] node[lb, above] {\sg{pinRejected} $\wedge$ strikes $<2$\\strikes $\leftarrow$ strikes $+1$} (L.north east);
+  \draw[->] (K.north) -- ++(0,5.9) -| node[lb, pos=0.25, above] {\sg{masterReset} \quad (or \sg{rst})} (I.north);
+  \draw[->] (D.south) -- ++(0,-1.4) -| node[lb, pos=0.25, below] {always, on the next clock edge} (I.south);
+  \draw[->, dashed] (X.north) -- node[lb, right] {lock flag $=1$} (K.south);
+  \draw[->, dashed] (X.north west) -- node[lb, sloped, below] {lock flag $=0$} (L.south east);
+\end{tikzpicture}
+
+\vspace{6mm}
+{\interlight\fontsize{8.5}{11}\selectfont
+Moore machine, outputs written inside each state. The code under each name is $s_6\dots s_0$ of the [7,3,4] simplex code, every pair 4 bits apart.
+Any input that matches no arrow holds the state. \sg{rst} returns every state to \st{IDLE}. Strikes count wrong PINs in \st{ALARM} and are cleared in \st{IDLE}, \st{DISARMED} and by \sg{rst}.\par}
+\end{document}

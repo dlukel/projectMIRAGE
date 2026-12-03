@@ -1,0 +1,33 @@
+% state diagram in the design of the 7 October memo (Fig. 1)
+% expects: \sdroman (serif family with small caps), \sdnum (bold sans for transition numbers)
+\tikzset{
+  sdst/.style={draw=black, line width=0.6pt, rounded corners=3.5pt, align=center, inner xsep=5pt, inner ysep=3pt, minimum width=22mm, minimum height=10.5mm, fill=white, font=\sdroman},
+  sdlb/.style={font=\sdroman\itshape, inner sep=1.2pt, fill=white},
+  sdarr/.style={-{Stealth[length=2.2mm, width=1.6mm]}, line width=0.55pt}
+}
+\newcommand{\sdname}[1]{\textsc{\lowercase{#1}}}
+\newcommand{\sdn}[1]{{\sdnum #1}\ }
+\node[sdst] (I) at (0,0)      {\sdname{IDLE}\\[-0.4mm]\textit{no output}\\[-0.6mm]{\ttfamily\scriptsize\color{black!45}0000000}};
+\node[sdst] (H) at (3.6,1.45) {\sdname{ARMED\_HOME}\\[-0.4mm]\textit{armed, home}\\[-0.6mm]{\ttfamily\scriptsize\color{black!45}0001111}};
+\node[sdst] (A) at (3.6,-1.45){\sdname{ARMED\_AWAY}\\[-0.4mm]\textit{armed}\\[-0.6mm]{\ttfamily\scriptsize\color{black!45}1100110}};
+\node[sdst] (T) at (7.1,0)    {\sdname{TRIGGERED}\\[-0.4mm]\textit{armed, chime}\\[-0.6mm]{\ttfamily\scriptsize\color{black!45}0110011}};
+\node[sdst] (L) at (10.4,0)   {\sdname{ALARM}\\[-0.4mm]\textit{armed, siren}\\[-0.6mm]{\ttfamily\scriptsize\color{black!45}0111100}};
+\node[sdst] (K) at (10.4,2.45){\sdname{LOCKOUT}\\[-0.4mm]\textit{armed, siren, locked}\\[-0.6mm]{\ttfamily\scriptsize\color{black!45}1011010}};
+\node[sdst] (D) at (10.4,-2.45){\sdname{DISARMED}\\[-0.4mm]\textit{accept}\\[-0.6mm]{\ttfamily\scriptsize\color{black!45}1010101}};
+\node[sdst, dashed] (X) at (6.5,2.45){\textit{121 illegal words}\\[-0.6mm]{\scriptsize faults of 1 to 3 bits}};
+\draw[sdarr] ($(I.west)+(-0.9,0)$) -- node[sdlb, above] {rst} (I.west);
+\draw[sdarr] (I.north east) -- node[sdlb, above left, pos=0.58] {\sdn{1}arm $\wedge$ home} (H.west);
+\draw[sdarr] (I.south east) -- node[sdlb, below left, pos=0.45] {\sdn{2}arm $\wedge$ $\overline{\mathit{home}}$} (A.west);
+\draw[sdarr] (H.east) -- node[sdlb, above right, pos=0.5] {\sdn{3}door $\vee$ window} (T.north west);
+\draw[sdarr] (A.east) -- node[sdlb, below right, pos=0.42, align=left] {\sdn{4}door $\vee$ window\\$\vee$ motion} (T.south west);
+\draw[sdarr] (T.east) -- node[sdlb, above] {\sdn{5}done} (L.west);
+\draw[sdarr] ($(T.south)+(0.55,0)$) |- node[sdlb, pos=0.3, right] {\sdn{6}ok} ($(D.west)+(0,0.2)$);
+\draw[sdarr] (L.south) -- node[sdlb, right] {\sdn{7}ok} (D.north);
+\draw[sdarr] (L.east) .. controls +(1.3,0.6) and +(1.3,-0.6) .. node[sdlb, right, align=left] {\sdn{8}bad $\wedge$ $k<2$\\$k \leftarrow k+1$} (L.east);
+\draw[sdarr] (L.north) -- node[sdlb, right] {\sdn{9}bad $\wedge$ $k=2$} (K.south);
+\draw[sdarr] (K.north) -- ++(0,0.45) -| node[sdlb, pos=0.25, above] {\sdn{10}mrst} (I.north);
+\draw[sdarr] ($(D.west)+(0,-0.2)$) -| node[sdlb, pos=0.25, above] {\sdn{11}always, after one clock} (I.south);
+\draw[sdarr, dashed] (X.east) -- node[sdlb, above] {lock} (K.west);
+\draw[sdarr, dashed] (X.south east) -- node[sdlb, pos=0.32, right] {\sdn{12}$\overline{\mathit{lock}}$} (L.north west);
+\draw[sdarr, dashed] ($(H.south)+(-0.18,0)$) .. controls +(-0.35,-0.8) and +(0.35,-0.8) .. ($(H.south)+(0.18,0)$);
+\node[sdlb, anchor=east] at ($(H.south)+(-0.4,-0.5)$) {motion, ignored};

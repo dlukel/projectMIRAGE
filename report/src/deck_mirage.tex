@@ -1,0 +1,414 @@
+\documentclass[aspectratio=169, 11pt]{beamer}
+\usetheme[progressbar=frametitle, numbering=none, block=fill]{metropolis}
+\usepackage{fontspec}
+\setsansfont{Inter}[UprightFont=*-Light, BoldFont=*-SemiBold, ItalicFont=*-LightItalic, BoldItalicFont=*-SemiBoldItalic, Extension=.otf, Path=/usr/share/fonts/opentype/inter/, Numbers=Lining]
+\newfontfamily\termes{TeX Gyre Termes}
+\newfontfamily\heros{TeX Gyre Heros}
+\newfontfamily\displaythin{InterDisplay-Thin}[Extension=.otf, Path=/usr/share/fonts/opentype/inter/]
+\setmonofont{DejaVu Sans Mono}[Scale=0.88]
+\usepackage[italic]{mathastext}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, calc, positioning, decorations.pathreplacing}
+\usepackage{booktabs}
+
+\definecolor{burgundy}{RGB}{18,18,20}
+\definecolor{wine}{RGB}{0,0,0}
+\definecolor{ink}{RGB}{35,35,38}
+\setbeamercolor{palette primary}{bg=burgundy, fg=white}
+\setbeamercolor{frametitle}{bg=burgundy, fg=white}
+\setbeamercolor{progress bar}{fg=gray!70, bg=gray!25!black}
+\setbeamercolor{title separator}{fg=burgundy}
+\setbeamercolor{progress bar in head/foot}{fg=burgundy, bg=gray!20}
+\setbeamercolor{alerted text}{fg=black}
+\setbeamercolor{normal text}{fg=ink, bg=white}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamerfont{frametitle}{size=\large}
+\setbeamertemplate{frame footer}{}
+\addtobeamertemplate{frametitle}{}{\begin{tikzpicture}[remember picture, overlay]\node[anchor=north east, font=\fontsize{5.5}{6}\selectfont, text=white!70!black] at ($(current page.north east)+(-3mm,-1.6mm)$) {Matrix, Injected faults, Runtime guards, All-cell tour, Guaranteed fail-secure, Encoded states};\end{tikzpicture}}
+\newcommand{\st}[1]{{\addfontfeature{LetterSpace=6}\fontsize{0.84em}{1em}\selectfont #1}}
+\newcommand{\sig}[1]{\texttt{#1}}
+\newcommand{\src}[1]{{\footnotesize\color{gray}#1}}
+\newcommand{\miragemark}[2][black]{%
+  \begin{tikzpicture}[x=#2/300, y=-#2/300]
+    \draw[#1, line width=#2*0.052, line join=miter, miter limit=12]
+      (462,300) .. controls (500,232) and (530,142) .. (549,88)
+                .. controls (568,142) and (602,232) .. (642,300);
+    \draw[#1, line width=#2*0.052, line join=miter, miter limit=12]
+      (558,300) .. controls (596,232) and (626,142) .. (645,88)
+                .. controls (664,142) and (698,232) .. (738,300);
+    \draw[#1, line width=#2*0.006] (430,300) -- (770,300);
+  \end{tikzpicture}}
+\setbeamertemplate{footline}{\hfill\raisebox{1.6mm}{\miragemark{6mm}}\hspace{3.5mm}}
+
+\title{MIRAGE}
+\subtitle{A fail-secure alarm controller in VHDL}
+\author{Loukas Louka \quad Stefanos Bordea}
+\institute{CSEN 203 Digital Systems Design \quad Dr Marios Touloupou\\AUB Mediterraneo}
+\date{7 December 2026}
+
+\begin{document}
+
+{\usebackgroundtemplate{\includegraphics[width=\paperwidth, height=\paperheight]{art/slide_title.png}}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \node[text=white!93!black] at ($(current page.south)+(0,0.30\paperheight)$) {\fontsize{28}{30}\selectfont\addfontfeature{LetterSpace=40}\hspace{0.4em}MIRAGE};
+  \node[text=white!70!black] at ($(current page.south)+(0,0.185\paperheight)$) {\normalsize A fail-secure alarm controller in VHDL};
+  \node[text=white!55!black] at ($(current page.south)+(0,0.07\paperheight)$) {\scriptsize Loukas Louka \quad Stefanos Bordea \qquad CSEN 203 \quad Dr Marios Touloupou \quad AUB Mediterraneo \quad 7 December 2026};
+\end{tikzpicture}
+\end{frame}}
+
+%--------------------------------------------------------------- states
+\begin{frame}{Seven states, Moore}
+\centering
+\makebox[\textwidth][c]{%
+\begin{tikzpicture}[x=0.93cm, y=0.74cm]
+\def\sdroman{\termes\scriptsize}\def\sdnum{\heros\bfseries\tiny}
+\tikzset{sdst/.append style={font=\termes\footnotesize, minimum width=20mm, minimum height=9mm, inner ysep=2pt}}
+\input{fig/sd_memo.tex}
+  \begin{scope}[shift={(1.6,-4.0)}, box/.style={draw=black, line width=0.5pt, rounded corners=2pt, minimum height=5mm, minimum width=13mm, font=\termes\scriptsize, align=center}]
+    \node[font=\termes\scriptsize\itshape] (mi) at (0,0) {inputs};
+    \node[box] (md) at (2.0,0) {$\delta$, next state};
+    \node[circle, draw=black, inner sep=0.4pt, font=\scriptsize] (mx) at (4.0,0) {$\oplus$};
+    \node[box, fill=gray!10] (mr) at (6.0,0) {7 D flip-flops};
+    \node[box] (ml) at (8.3,0) {$\lambda$, output};
+    \node[font=\termes\scriptsize\itshape] (mo) at (10.3,0) {outputs};
+    \node[font=\termes\scriptsize\itshape, text=gray] (me) at (4.0,0.75) {fault mask $e$};
+    \draw[-{Stealth[length=1.8mm]}] (mi) -- (md); \draw[-{Stealth[length=1.8mm]}] (md) -- (mx); \draw[-{Stealth[length=1.8mm]}] (mx) -- (mr); \draw[-{Stealth[length=1.8mm]}] (mr) -- (ml); \draw[-{Stealth[length=1.8mm]}] (ml) -- (mo); \draw[-{Stealth[length=1.8mm]}] (me) -- (mx);
+    \draw[-{Stealth[length=1.8mm]}] (mr.south) -- ++(0,-0.35) -| (md.south);
+  \end{scope}
+\end{tikzpicture}}
+\end{frame}
+
+%--------------------------------------------------------------- fsm tables
+\begin{frame}{FSM tables}
+\centering
+{\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{4.2pt}\scriptsize
+\begin{tabular}{l c c c c c c c c c c c}
+\toprule
+state & code & outputs & arm H & arm A & door & win & mot & delay & ok & bad & reset\\
+\midrule
+\st{IDLE} {\color{gray}I} & \texttt{0000000} & \texttt{000000} & AH & AA &  &  &  &  &  &  &  \\
+\st{ARMED\_HOME} {\color{gray}AH} & \texttt{0001111} & \texttt{110000} &  &  & TR & TR &  &  &  &  &  \\
+\st{ARMED\_AWAY} {\color{gray}AA} & \texttt{1100110} & \texttt{100000} &  &  & TR & TR & TR &  &  &  &  \\
+\st{TRIGGERED} {\color{gray}TR} & \texttt{0110011} & \texttt{101000} &  &  &  &  &  & A0 & DI &  &  \\
+\st{ALARM, 0 strikes} {\color{gray}A0} & \texttt{0111100} & \texttt{100100} &  &  &  &  &  &  & DI & A1 &  \\
+\st{ALARM, 1 strike} {\color{gray}A1} & \texttt{0111100} & \texttt{100100} &  &  &  &  &  &  & DI & A2 &  \\
+\st{ALARM, 2 strikes} {\color{gray}A2} & \texttt{0111100} & \texttt{100100} &  &  &  &  &  &  & DI & LO &  \\
+\st{DISARMED} {\color{gray}DI} & \texttt{1010101} & \texttt{000010} & I & I & I & I & I & I & I & I & I \\
+\st{LOCKOUT} {\color{gray}LO} & \texttt{1011010} & \texttt{100101} &  &  &  &  &  &  &  &  & I \\
+\bottomrule
+\end{tabular}}\par\vspace{0.6mm}
+\begin{minipage}[c]{0.36\textwidth}\centering\scriptsize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{c|c|c|}
+\multicolumn{1}{c}{\tiny$Q_1Q_0\backslash I$} & \multicolumn{1}{c}{0} & \multicolumn{1}{c}{1}\\\cline{2-3}
+00 & 0 & 0\\\cline{2-3}
+01 & 0 & \textbf{1}\\\cline{2-3}
+11 & d & d\\\cline{2-3}
+10 & \textbf{1} & \textbf{1}\\\cline{2-3}
+\multicolumn{3}{c}{\rule{0pt}{2.6ex}$D_1$}
+\end{tabular}\hspace{3mm}\begin{tabular}{c|c|c|}
+\multicolumn{1}{c}{\tiny$Q_1Q_0\backslash I$} & \multicolumn{1}{c}{0} & \multicolumn{1}{c}{1}\\\cline{2-3}
+00 & 0 & \textbf{1}\\\cline{2-3}
+01 & \textbf{1} & 0\\\cline{2-3}
+11 & d & d\\\cline{2-3}
+10 & 0 & 0\\\cline{2-3}
+\multicolumn{3}{c}{\rule{0pt}{2.6ex}$D_0$}
+\end{tabular}
+\end{minipage}\hspace{4mm}%
+\begin{minipage}[c]{0.4\textwidth}\small
+$D_1 = R'(Q_1 + Q_0 I)$\\[1mm]
+$D_0 = R'(Q_1'Q_0'I + Q_0 I')$
+\end{minipage}
+\end{frame}
+
+%--------------------------------------------------------------- encoding
+\begin{frame}{Encoding, 4 bits apart}
+\vfill
+\begin{columns}[c]
+\begin{column}{0.47\textwidth}\centering
+\begin{tikzpicture}[x=4.6mm, y=4.6mm]
+  \node[anchor=east, font=\scriptsize] at (-0.3,-0.45) {\st{IDLE}};
+  \draw[gray!45, line width=0.4pt] (0.03,-0.03) rectangle ++(0.8,-0.8);
+  \draw[gray!45, line width=0.4pt] (1.03,-0.03) rectangle ++(0.8,-0.8);
+  \draw[gray!45, line width=0.4pt] (2.03,-0.03) rectangle ++(0.8,-0.8);
+  \draw[gray!45, line width=0.4pt] (3.03,-0.03) rectangle ++(0.8,-0.8);
+  \draw[gray!45, line width=0.4pt] (4.03,-0.03) rectangle ++(0.8,-0.8);
+  \draw[gray!45, line width=0.4pt] (5.03,-0.03) rectangle ++(0.8,-0.8);
+  \draw[gray!45, line width=0.4pt] (6.03,-0.03) rectangle ++(0.8,-0.8);
+  \node[anchor=east, font=\scriptsize] at (-0.3,-1.45) {\st{ARMED\_HOME}};
+  \draw[gray!45, line width=0.4pt] (0.03,-1.03) rectangle ++(0.8,-0.8);
+  \draw[gray!45, line width=0.4pt] (1.03,-1.03) rectangle ++(0.8,-0.8);
+  \draw[gray!45, line width=0.4pt] (2.03,-1.03) rectangle ++(0.8,-0.8);
+  \fill[black] (3,-1) rectangle ++(0.86,-0.86);
+  \fill[black] (4,-1) rectangle ++(0.86,-0.86);
+  \fill[black] (5,-1) rectangle ++(0.86,-0.86);
+  \fill[black] (6,-1) rectangle ++(0.86,-0.86);
+  \node[anchor=east, font=\scriptsize] at (-0.3,-2.45) {\st{ARMED\_AWAY}};
+  \fill[black] (0,-2) rectangle ++(0.86,-0.86);
+  \fill[black] (1,-2) rectangle ++(0.86,-0.86);
+  \draw[gray!45, line width=0.4pt] (2.03,-2.03) rectangle ++(0.8,-0.8);
+  \draw[gray!45, line width=0.4pt] (3.03,-2.03) rectangle ++(0.8,-0.8);
+  \fill[black] (4,-2) rectangle ++(0.86,-0.86);
+  \fill[black] (5,-2) rectangle ++(0.86,-0.86);
+  \draw[gray!45, line width=0.4pt] (6.03,-2.03) rectangle ++(0.8,-0.8);
+  \node[anchor=east, font=\scriptsize] at (-0.3,-3.45) {\st{TRIGGERED}};
+  \draw[gray!45, line width=0.4pt] (0.03,-3.03) rectangle ++(0.8,-0.8);
+  \fill[black] (1,-3) rectangle ++(0.86,-0.86);
+  \fill[black] (2,-3) rectangle ++(0.86,-0.86);
+  \draw[gray!45, line width=0.4pt] (3.03,-3.03) rectangle ++(0.8,-0.8);
+  \draw[gray!45, line width=0.4pt] (4.03,-3.03) rectangle ++(0.8,-0.8);
+  \fill[black] (5,-3) rectangle ++(0.86,-0.86);
+  \fill[black] (6,-3) rectangle ++(0.86,-0.86);
+  \node[anchor=east, font=\scriptsize] at (-0.3,-4.45) {\st{ALARM}};
+  \draw[gray!45, line width=0.4pt] (0.03,-4.03) rectangle ++(0.8,-0.8);
+  \fill[black] (1,-4) rectangle ++(0.86,-0.86);
+  \fill[black] (2,-4) rectangle ++(0.86,-0.86);
+  \fill[black] (3,-4) rectangle ++(0.86,-0.86);
+  \fill[black] (4,-4) rectangle ++(0.86,-0.86);
+  \draw[gray!45, line width=0.4pt] (5.03,-4.03) rectangle ++(0.8,-0.8);
+  \draw[gray!45, line width=0.4pt] (6.03,-4.03) rectangle ++(0.8,-0.8);
+  \node[anchor=east, font=\scriptsize] at (-0.3,-5.45) {\st{DISARMED}};
+  \fill[black] (0,-5) rectangle ++(0.86,-0.86);
+  \draw[gray!45, line width=0.4pt] (1.03,-5.03) rectangle ++(0.8,-0.8);
+  \fill[black] (2,-5) rectangle ++(0.86,-0.86);
+  \draw[gray!45, line width=0.4pt] (3.03,-5.03) rectangle ++(0.8,-0.8);
+  \fill[black] (4,-5) rectangle ++(0.86,-0.86);
+  \draw[gray!45, line width=0.4pt] (5.03,-5.03) rectangle ++(0.8,-0.8);
+  \fill[black] (6,-5) rectangle ++(0.86,-0.86);
+  \node[anchor=east, font=\scriptsize] at (-0.3,-6.45) {\st{LOCKOUT}};
+  \fill[black] (0,-6) rectangle ++(0.86,-0.86);
+  \draw[gray!45, line width=0.4pt] (1.03,-6.03) rectangle ++(0.8,-0.8);
+  \fill[black] (2,-6) rectangle ++(0.86,-0.86);
+  \fill[black] (3,-6) rectangle ++(0.86,-0.86);
+  \draw[gray!45, line width=0.4pt] (4.03,-6.03) rectangle ++(0.8,-0.8);
+  \fill[black] (5,-6) rectangle ++(0.86,-0.86);
+  \draw[gray!45, line width=0.4pt] (6.03,-6.03) rectangle ++(0.8,-0.8);
+\end{tikzpicture}\par\vspace{4mm}
+{\scriptsize\color{gray}121 illegal words go to \st{ALARM},\\or to \st{LOCKOUT} when locked}\\[0.5mm]
+{\small\textbf{Minimum risk}} {\scriptsize\color{gray}(Touloupou, 2026, Lectures 19-20, slide 6)}
+\end{column}
+\begin{column}{0.47\textwidth}\centering
+\begin{tikzpicture}
+  \node[circle, fill=black, inner sep=1.8pt] (n0) at (90.00:1.55) {};
+  \node[font=\tiny, anchor=270.00] at (90.00:1.66) {\st{IDLE}};
+  \node[circle, fill=black, inner sep=1.8pt] (n1) at (38.57:1.55) {};
+  \node[font=\tiny, anchor=218.57] at (38.57:1.66) {\st{ARMED\_HOME}};
+  \node[circle, fill=black, inner sep=1.8pt] (n2) at (-12.86:1.55) {};
+  \node[font=\tiny, anchor=167.14] at (-12.86:1.66) {\st{ARMED\_AWAY}};
+  \node[circle, fill=black, inner sep=1.8pt] (n3) at (-64.29:1.55) {};
+  \node[font=\tiny, anchor=115.71] at (-64.29:1.66) {\st{TRIGGERED}};
+  \node[circle, fill=black, inner sep=1.8pt] (n4) at (-115.71:1.55) {};
+  \node[font=\tiny, anchor=64.29] at (-115.71:1.66) {\st{ALARM}};
+  \node[circle, fill=black, inner sep=1.8pt] (n5) at (-167.14:1.55) {};
+  \node[font=\tiny, anchor=12.86] at (-167.14:1.66) {\st{DISARMED}};
+  \node[circle, fill=black, inner sep=1.8pt] (n6) at (-218.57:1.55) {};
+  \node[font=\tiny, anchor=-38.57] at (-218.57:1.66) {\st{LOCKOUT}};
+  \draw[gray!55, line width=0.45pt] (n0) -- (n1);
+  \draw[gray!55, line width=0.45pt] (n0) -- (n2);
+  \draw[gray!55, line width=0.45pt] (n0) -- (n3);
+  \draw[gray!55, line width=0.45pt] (n0) -- (n4);
+  \draw[gray!55, line width=0.45pt] (n0) -- (n5);
+  \draw[gray!55, line width=0.45pt] (n0) -- (n6);
+  \draw[gray!55, line width=0.45pt] (n1) -- (n2);
+  \draw[gray!55, line width=0.45pt] (n1) -- (n3);
+  \draw[gray!55, line width=0.45pt] (n1) -- (n4);
+  \draw[gray!55, line width=0.45pt] (n1) -- (n5);
+  \draw[gray!55, line width=0.45pt] (n1) -- (n6);
+  \draw[gray!55, line width=0.45pt] (n2) -- (n3);
+  \draw[gray!55, line width=0.45pt] (n2) -- (n4);
+  \draw[gray!55, line width=0.45pt] (n2) -- (n5);
+  \draw[gray!55, line width=0.45pt] (n2) -- (n6);
+  \draw[gray!55, line width=0.45pt] (n3) -- (n4);
+  \draw[gray!55, line width=0.45pt] (n3) -- (n5);
+  \draw[gray!55, line width=0.45pt] (n3) -- (n6);
+  \draw[gray!55, line width=0.45pt] (n4) -- (n5);
+  \draw[gray!55, line width=0.45pt] (n4) -- (n6);
+  \draw[gray!55, line width=0.45pt] (n5) -- (n6);
+  \node[fill=white, inner sep=2pt] at (0,0) {\displaythin\fontsize{26}{28}\selectfont 4};
+\end{tikzpicture}\par\vspace{0.5mm}
+{\scriptsize\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l c c r}
+\toprule
+& FFs & $d_{\min}$ & \shortstack[r]{1 to 3-bit faults\\that land on a legal state}\\
+\midrule
+Binary & 3 & 1 & 42 of 49\\
+One-hot & 7 & 2 & 42 of 441\\
+\textbf{Simplex} & \textbf{7} & \textbf{4} & \textbf{0 of 441}\\
+\bottomrule
+\end{tabular}}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+%--------------------------------------------------------------- scenario 3 matrix
+\begin{frame}{Scenario 3, all 81 cells}
+\begin{columns}[c]
+\begin{column}{0.62\textwidth}\centering
+\begin{tikzpicture}[x=6.2mm, y=4.15mm]
+  \node[anchor=east, font=\scriptsize] at (-0.2,-0.5) {\st{IDLE}};
+  \fill[black] (0.06,-0.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (0.5,-0.5) {AH};
+  \fill[black] (1.06,-0.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (1.5,-0.5) {AA};
+  \draw[gray!55, line width=0.4pt] (2.06,-0.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (3.06,-0.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (4.06,-0.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (5.06,-0.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (6.06,-0.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (7.06,-0.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (8.06,-0.06) rectangle ++(0.88,-0.88);
+  \node[anchor=east, font=\scriptsize] at (-0.2,-1.5) {\st{ARMED\_HOME}};
+  \draw[gray!55, line width=0.4pt] (0.06,-1.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (1.06,-1.06) rectangle ++(0.88,-0.88);
+  \fill[black] (2.06,-1.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (2.5,-1.5) {TR};
+  \fill[black] (3.06,-1.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (3.5,-1.5) {TR};
+  \draw[gray!55, line width=0.4pt] (4.06,-1.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (5.06,-1.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (6.06,-1.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (7.06,-1.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (8.06,-1.06) rectangle ++(0.88,-0.88);
+  \node[anchor=east, font=\scriptsize] at (-0.2,-2.5) {\st{ARMED\_AWAY}};
+  \draw[gray!55, line width=0.4pt] (0.06,-2.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (1.06,-2.06) rectangle ++(0.88,-0.88);
+  \fill[black] (2.06,-2.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (2.5,-2.5) {TR};
+  \fill[black] (3.06,-2.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (3.5,-2.5) {TR};
+  \fill[black] (4.06,-2.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (4.5,-2.5) {TR};
+  \draw[gray!55, line width=0.4pt] (5.06,-2.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (6.06,-2.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (7.06,-2.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (8.06,-2.06) rectangle ++(0.88,-0.88);
+  \node[anchor=east, font=\scriptsize] at (-0.2,-3.5) {\st{TRIGGERED}};
+  \draw[gray!55, line width=0.4pt] (0.06,-3.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (1.06,-3.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (2.06,-3.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (3.06,-3.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (4.06,-3.06) rectangle ++(0.88,-0.88);
+  \fill[black] (5.06,-3.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (5.5,-3.5) {A0};
+  \fill[black] (6.06,-3.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (6.5,-3.5) {DI};
+  \draw[gray!55, line width=0.4pt] (7.06,-3.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (8.06,-3.06) rectangle ++(0.88,-0.88);
+  \node[anchor=east, font=\scriptsize] at (-0.2,-4.5) {\st{ALARM, 0 strikes}};
+  \draw[gray!55, line width=0.4pt] (0.06,-4.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (1.06,-4.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (2.06,-4.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (3.06,-4.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (4.06,-4.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (5.06,-4.06) rectangle ++(0.88,-0.88);
+  \fill[black] (6.06,-4.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (6.5,-4.5) {DI};
+  \fill[black] (7.06,-4.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (7.5,-4.5) {A1};
+  \draw[gray!55, line width=0.4pt] (8.06,-4.06) rectangle ++(0.88,-0.88);
+  \node[anchor=east, font=\scriptsize] at (-0.2,-5.5) {\st{ALARM, 1 strike}};
+  \draw[gray!55, line width=0.4pt] (0.06,-5.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (1.06,-5.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (2.06,-5.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (3.06,-5.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (4.06,-5.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (5.06,-5.06) rectangle ++(0.88,-0.88);
+  \fill[black] (6.06,-5.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (6.5,-5.5) {DI};
+  \fill[black] (7.06,-5.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (7.5,-5.5) {A2};
+  \draw[gray!55, line width=0.4pt] (8.06,-5.06) rectangle ++(0.88,-0.88);
+  \node[anchor=east, font=\scriptsize] at (-0.2,-6.5) {\st{ALARM, 2 strikes}};
+  \draw[gray!55, line width=0.4pt] (0.06,-6.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (1.06,-6.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (2.06,-6.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (3.06,-6.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (4.06,-6.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (5.06,-6.06) rectangle ++(0.88,-0.88);
+  \fill[black] (6.06,-6.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (6.5,-6.5) {DI};
+  \fill[black] (7.06,-6.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (7.5,-6.5) {LO};
+  \draw[gray!55, line width=0.4pt] (8.06,-6.06) rectangle ++(0.88,-0.88);
+  \node[anchor=east, font=\scriptsize] at (-0.2,-7.5) {\st{DISARMED}};
+  \fill[black] (0.06,-7.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (0.5,-7.5) {I};
+  \fill[black] (1.06,-7.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (1.5,-7.5) {I};
+  \fill[black] (2.06,-7.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (2.5,-7.5) {I};
+  \fill[black] (3.06,-7.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (3.5,-7.5) {I};
+  \fill[black] (4.06,-7.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (4.5,-7.5) {I};
+  \fill[black] (5.06,-7.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (5.5,-7.5) {I};
+  \fill[black] (6.06,-7.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (6.5,-7.5) {I};
+  \fill[black] (7.06,-7.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (7.5,-7.5) {I};
+  \fill[black] (8.06,-7.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (8.5,-7.5) {I};
+  \node[anchor=east, font=\scriptsize] at (-0.2,-8.5) {\st{LOCKOUT}};
+  \draw[gray!55, line width=0.4pt] (0.06,-8.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (1.06,-8.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (2.06,-8.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (3.06,-8.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (4.06,-8.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (5.06,-8.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (6.06,-8.06) rectangle ++(0.88,-0.88);
+  \draw[gray!55, line width=0.4pt] (7.06,-8.06) rectangle ++(0.88,-0.88);
+  \fill[black] (8.06,-8.06) rectangle ++(0.88,-0.88); \node[text=white, font=\tiny] at (8.5,-8.5) {I};
+  \node[font=\scriptsize, rotate=40, anchor=south west] at (0.3,0.05) {arm H};
+  \node[font=\scriptsize, rotate=40, anchor=south west] at (1.3,0.05) {arm A};
+  \node[font=\scriptsize, rotate=40, anchor=south west] at (2.3,0.05) {door};
+  \node[font=\scriptsize, rotate=40, anchor=south west] at (3.3,0.05) {window};
+  \node[font=\scriptsize, rotate=40, anchor=south west] at (4.3,0.05) {motion};
+  \node[font=\scriptsize, rotate=40, anchor=south west] at (5.3,0.05) {delay};
+  \node[font=\scriptsize, rotate=40, anchor=south west] at (6.3,0.05) {PIN ok};
+  \node[font=\scriptsize, rotate=40, anchor=south west] at (7.3,0.05) {PIN bad};
+  \node[font=\scriptsize, rotate=40, anchor=south west] at (8.3,0.05) {reset};
+  \draw[line width=1.1pt] (1.5,-8.5) circle[radius=3.3mm]; \draw[line width=1.1pt] (2.5,-0.5) circle[radius=3.3mm];
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.34\textwidth}
+{\displaythin\fontsize{30}{32}\selectfont 81}\\[0.5mm]{\small cells, 9 states $\times$ 9 events}\\[2.5mm]
+{\displaythin\fontsize{30}{32}\selectfont 25}\\[0.5mm]{\small change the state}\\[2.5mm]
+{\displaythin\fontsize{30}{32}\selectfont 56}\\[0.5mm]{\small must be ignored}\\[2.5mm]
+{\scriptsize\color{gray}circled: arm in \st{LOCKOUT}, a door while unarmed}
+\end{column}
+\end{columns}
+\end{frame}
+
+%--------------------------------------------------------------- scenario 3 build
+\begin{frame}{Scenario 3, Chinese Postman}
+\vfill\centering
+\begin{tikzpicture}[font=\small, >={Latex[length=2.2mm]}, box/.style={draw=black, line width=0.7pt, rounded corners=2pt, minimum width=36mm, minimum height=18mm, align=center}]
+  \node[box] (m) at (0,0) {\textbf{1. The matrix}\\[1mm]9 states $\times$ 9 events\\= 81 cells to drive};
+  \node[box] (g) at (4.8,0) {\textbf{2. Balance the graph}\\[1mm]states are nodes, cells edges\\24 shortest detours added};
+  \node[box] (e) at (9.6,0) {\textbf{3. One circuit}\\[1mm]an Euler circuit walks\\every edge once};
+  \draw[->] (m) -- (g); \draw[->] (g) -- (e);
+\end{tikzpicture}
+\vfill
+{\Large $L = |E| + D = 81 + 24 = 105$ steps}\\[2mm]
+{\color{gray}No shorter tour exists. Testing each cell from a reset would take 387 steps.}\\[2mm]
+\src{Edmonds \& Johnson, 1973; Hierholzer, 1873}
+\vfill
+\end{frame}
+
+%--------------------------------------------------------------- scenario 6
+\begin{frame}{Scenario 6, induced faults}
+\vfill\centering
+{\Large $3\,456 \times 63 = \mathbf{217\,728}$}\\[1.5mm]
+{\small\color{gray}every input vector of Scenario 5, under every fault of 1 to 3 bits}
+\vfill
+\begin{columns}[T]
+\begin{column}{0.3\textwidth}\centering{\displaythin\fontsize{30}{32}\selectfont 63}\\[1mm]{\small fault masks}\end{column}
+\begin{column}{0.3\textwidth}\centering{\displaythin\fontsize{30}{32}\selectfont 0}\\[1mm]{\small insecure results}\end{column}
+\begin{column}{0.3\textwidth}\centering{\displaythin\fontsize{30}{32}\selectfont 13/13}\\[1mm]{\small planted bugs caught}\end{column}
+\end{columns}
+\vfill
+{\small\color{gray}every fault ends in \st{ALARM}, or \st{LOCKOUT} when the lock flag is set}\\[2mm]{\small fixed: the lock flag was one clock late in 8\,064 cases, now set from \texttt{nextState}}
+\vfill
+\end{frame}
+
+%--------------------------------------------------------------- live
+\begin{frame}[standout]
+Live\\[5mm]
+{\ttfamily mirage 3}\qquad{\ttfamily mirage 6}
+\end{frame}
+
+%--------------------------------------------------------------- one more thing, the AI model
+{\setbeamercolor{background canvas}{bg=black}
+\begin{frame}[plain]
+\vspace*{6mm}\hspace*{2mm}{\color{white!55}\Large One more thing}
+\vfill\mbox{}
+\end{frame}}
+
+%--------------------------------------------------------------- 19
+{\usebackgroundtemplate{\includegraphics[width=\paperwidth, height=\paperheight]{art/slide_end.png}}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \node[text=white!90!black] at ($(current page.south)+(0,0.2\paperheight)$) {\fontsize{28}{30}\selectfont\addfontfeature{LetterSpace=25}Thank you};
+  \node[text=white!55!black] at ($(current page.south)+(0,0.08\paperheight)$) {\footnotesize github.com/dlukel/projectMIRAGE};
+\end{tikzpicture}
+\end{frame}}
+
+\end{document}
