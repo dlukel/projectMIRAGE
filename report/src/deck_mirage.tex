@@ -395,12 +395,68 @@ Live\\[5mm]
 {\ttfamily mirage 3}\qquad{\ttfamily mirage 6}
 \end{frame}
 
-%--------------------------------------------------------------- one more thing, the AI model
-{\setbeamercolor{background canvas}{bg=black}
-\begin{frame}[plain]
-\vspace*{6mm}\hspace*{2mm}{\color{white!55}\Large One more thing}
-\vfill\mbox{}
-\end{frame}}
+%--------------------------------------------------------------- pet filter, the idea
+\begin{frame}{Extra scenario: pet filter}
+\begin{columns}[c]
+\begin{column}{0.47\textwidth}\centering
+\includegraphics[width=\linewidth]{fig/pet_signals.png}\\[1mm]
+{\scriptsize\color{gray}two real recordings from the motion sensor}
+\end{column}
+\begin{column}{0.5\textwidth}\footnotesize\raggedright
+\textbf{The problem}\\[0.5mm]
+In \st{ARMED\_AWAY} even the family dog sets off the alarm.\\[3.5mm]
+\textbf{The idea}\\[1mm]
+\begin{tabular}{@{}l p{0.88\linewidth}@{}}
+\textbf{1} & Sensor values arrive as a \textbf{PWM} signal\\[0.8mm]
+\textbf{2} & Measure how big the swing is\\[0.8mm]
+\textbf{3} & \textbf{Logistic regression}, a linear model, learns the line from 2000 recordings\\[0.8mm]
+\textbf{4} & The line becomes one check in VHDL\\
+\end{tabular}\\[3.5mm]
+Only a \textbf{person} reaches \sig{pirMotion}.\\[3mm]
+\src{\scriptsize data: Texas Instruments, PIR detection dataset}
+\end{column}
+\end{columns}
+\end{frame}
+
+%--------------------------------------------------------------- pet filter, results
+\begin{frame}{Pet filter, results}
+\begin{columns}[c]
+\begin{column}{0.4\textwidth}
+{\displaythin\fontsize{28}{30}\selectfont 86.5\%}\\[0.5mm]
+{\small of new recordings sorted correctly}\\[0.3mm]
+{\scriptsize\color{gray}200 test recordings the model never saw}
+\end{column}
+\begin{column}{0.56\textwidth}
+\begin{tikzpicture}[x=0.36mm, y=1mm, font=\scriptsize]
+  \node[anchor=east, font=\footnotesize] at (-2,0) {100 people};
+  \fill[black] (0,-2.6) rectangle (88,2.6); \node[text=white] at (44,0) {88 alarm};
+  \fill[gray!35] (88,-2.6) rectangle (100,2.6); \node[anchor=west] at (102,0) {12 missed};
+  \node[anchor=east, font=\footnotesize] at (-2,-8) {100 dogs};
+  \fill[black] (0,-10.6) rectangle (85,-5.4); \node[text=white] at (42.5,-8) {85 ignored};
+  \fill[gray!35] (85,-10.6) rectangle (100,-5.4); \node[anchor=west] at (102,-8) {15 false alarms};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\vspace{2mm}
+{\small\textbf{Same answer in hardware}} {\scriptsize\color{gray}\enspace my Vivado simulation, 6 test recordings (values in hex)}\\[1.5mm]
+\centering
+\begin{tikzpicture}
+  \def\W{0.76\textwidth}
+  \node[inner sep=0, anchor=north west] (w) at (0,0) {\includegraphics[width=\W]{fig/pet_vivado.png}};
+  \path (w.north west) -- (w.south west) coordinate[pos=0.30] (r1) coordinate[pos=0.58] (r2) coordinate[pos=0.85] (r3);
+  \node[anchor=east, font=\scriptsize\ttfamily] at ([xshift=-1mm]r1) {p2p};
+  \node[anchor=east, font=\scriptsize\ttfamily] at ([xshift=-1mm]r2) {energy\_x125};
+  \node[anchor=east, font=\scriptsize\ttfamily] at ([xshift=-1mm]r3) {is\_human (VHDL)};
+  \node[anchor=east, font=\scriptsize] at ([xshift=-1mm,yshift=-4mm]w.south west) {recording};
+  \node[anchor=east, font=\scriptsize] at ([xshift=-1mm,yshift=-8mm]w.south west) {Python says};
+  \foreach \k/\rec/\py/\c in {0/person/person/black,1/person/person/black,2/person/dog/gray,3/dog/dog/black,4/dog/dog/black,5/dog/person/gray}{
+    \path (w.south west) -- (w.south east) coordinate[pos={(\k*200+100)/1192}] (c\k);
+    \node[font=\scriptsize] at ([yshift=-4mm]c\k) {\rec};
+    \node[font=\scriptsize, text=\c] at ([yshift=-8mm]c\k) {\py};
+  }
+\end{tikzpicture}\\[1mm]
+{\scriptsize VHDL matches Python on all 6, even the 2 the model gets wrong (grey)}
+\end{frame}
 
 %--------------------------------------------------------------- 19
 {\usebackgroundtemplate{\includegraphics[width=\paperwidth, height=\paperheight]{art/slide_end.png}}
